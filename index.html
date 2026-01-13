@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery App Mockup</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles for iPhone 12 frame */
+        .mobile-frame {
+            width: 390px;
+            height: 844px;
+            border-radius: 50px;
+            border: 12px solid #333333;
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
+        }
+        
+        /* iPhone 12 Dynamic Island style notch */
+        .mobile-notch {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 390px;
+            height:42px;
+            background: #ffffff;
+            z-index: 21;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 34px;
+            color: rgb(0, 0, 0);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .screen-content {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+            background: white;
+            border-radius: 38px;
+        }
+        
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .screen-content::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .screen-content {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        
+        /* Tab navigation active state */
+        .tab-active {
+            border-bottom: 3px solid #000;
+            font-weight: bold;
+        }
+        
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        /* Restaurant card hover effect */
+        .restaurant-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .restaurant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Custom color palette for black & white theme */
+        .bg-primary {
+            background-color: #111;
+        }
+        
+        .text-primary {
+            color: #111;
+        }
+        
+        .border-primary {
+            border-color: #111;
+        }
+        
+        /* Order status colors */
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-preparing {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-on-the-way {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-delivered {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* Custom notification */
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 300px;
+            text-align: center;
+        }
+        
+        .notification-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .notification-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .notification-info {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        
+        /* Settings modal */
+        .settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Order confirmation animation */
+        @keyframes orderPlaced {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .order-placed-animation {
+            animation: orderPlaced 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+    <h3 class="font-bold text-gray-800 mb-2">Food Delivery App Mockup</h3>
+    
+    <div class="mobile-frame">
+        <!-- iPhone 12 Dynamic Island -->
+        <div class="mobile-notch">
+            <span id="mobile-time">9:41</span>
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi ml-1"></i>
+                <i class="fas fa-battery-three-quarters ml-1"></i>
+            </div>
+        </div>
+        
+        <!-- Main Screen Content -->
+        <div class="screen-content pt-10" id="screen-content">
+            <div id="app-content" class="h-full">
+                <!-- Initial screen - Splash -->
+                <div class="splash-screen h-full flex flex-col items-center justify-center fade-in">
+                    <div class="text-center mb-12">
+                        <div class="w-24 h-24 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-utensils text-white text-4xl"></i>
+                        </div>
+                        <h1 class="text-4xl font-bold mb-2">Food<span class="text-gray-500">Express</span></h1>
+                        <p class="text-gray-600">Delivering happiness to your door</p>
+                    </div>
+                    
+                    <div class="w-full px-8">
+                        <button id="get-started-btn" class="w-full bg-black text-white py-4 rounded-lg font-semibold mb-4 hover:bg-gray-800 transition-colors">
+                            Get Started
+                        </button>
+                        <p class="text-center text-gray-500 text-sm">Already have an account? 
+                            <button id="login-link" class="text-black font-medium">Login</button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (hidden on splash and login screens) -->
+        <div id="bottom-nav" class="absolute bottom-0 left-0 right-0 z-30">
+            <div class="flex justify-around items-center py-3 px-6" style="
+    background: #e5e7eb;
+">
+                <button class="nav-btn flex flex-col items-center text-primary" data-screen="home">
+                    <i class="fas fa-home text-xl"></i>
+                    <span class="text-xs mt-1 font-medium">Home</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="orders">
+                    <i class="fas fa-clipboard-list text-xl"></i>
+                    <span class="text-xs mt-1">Orders</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="cart">
+                    <div class="relative">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">1</span>
+                    </div>
+                    <span class="text-xs mt-1">Cart</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="profile">
+                    <i class="fas fa-user text-xl"></i>
+                    <span class="text-xs mt-1">Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data Operations Panel -->
+    <div class="mt-8 p-6 bg-white rounded-xl shadow-lg w-full max-w-md">
+        <h2 class="text-xl font-bold mb-4">Local Storage CRUD Operations</h2>
+        
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button id="btn-add-mock-data" class="bg-black text-white py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                Add Mock Data
+            </button>
+            <button id="btn-clear-data" class="bg-gray-700 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                Clear All Data
+            </button>
+        </div>
+        
+        <div class="mb-4">
+            <h3 class="font-medium mb-2">Current Data Summary:</h3>
+            <div id="data-summary" class="text-sm text-gray-700">
+                <!-- Data summary will be shown here -->
+            </div>
+        </div>
+        
+        <div class="text-center text-sm text-gray-500">
+            <p>This demo uses localStorage to simulate data persistence.</p>
+            <p>Refresh the page to see data persistence.</p>
+        </div>
+    </div>
+
+    <script>
+        // App State Management
+        const appState = {
+            currentScreen: 'splash',
+            currentUser: null,
+            cart: [],
+            restaurants: [],
+            orders: [],
+            addresses: [],
+            notifications: [],
+            settings: {
+                pushNotifications: true,
+                emailNotifications: false,
+                darkMode: false,
+                savePaymentInfo: false
+            },
+            isLoggedIn: false
+        };
+
+        // Initialize Local Storage Data
+        function initLocalStorage() {
+            // Check if we already have mock data
+            if (!localStorage.getItem('foodDeliveryAppData')) {
+                // Create initial data structure
+                const mockData = {
+                    users: [
+                        {
+                            id: 1,
+                            phone: "+1234567890",
+                            name: "John Doe",
+                            email: "john@example.com"
+                        }
+                    ],
+                    restaurants: [
+                        {
+                            id: 1,
+                            name: "Pizza Palace",
+                            cuisine: "Italian",
+                            rating: 4.5,
+                            deliveryTime: "30-40 min",
+                            isOpen: true,
+                            image: "pizza"
+                        },
+                        {
+                            id: 2,
+                            name: "Burger Hub",
+                            cuisine: "American",
+                            rating: 4.2,
+                            deliveryTime: "20-30 min",
+                            isOpen: true,
+                            image: "burger"
+                        },
+                        {
+                            id: 3,
+                            name: "Sushi Zen",
+                            cuisine: "Japanese",
+                            rating: 4.7,
+                            deliveryTime: "40-50 min",
+                            isOpen: true,
+                            image: "sushi"
+                        },
+                        {
+                            id: 4,
+                            name: "Taco Fiesta",
+                            cuisine: "Mexican",
+                            rating: 4.3,
+                            deliveryTime: "25-35 min",
+                            isOpen: false,
+                            image: "taco"
+                        }
+                    ],
+                    menuItems: [
+                        { id: 1, restaurantId: 1, name: "Margherita Pizza", description: "Classic tomato and mozzarella", price: 12.99 },
+                        { id: 2, restaurantId: 1, name: "Pepperoni Pizza", description: "Spicy pepperoni and cheese", price: 14.99 },
+                        { id: 3, restaurantId: 2, name: "Classic Burger", description: "Beef patty with lettuce and tomato", price: 9.99 },
+                        { id: 4, restaurantId: 2, name: "Cheeseburger", description: "Beef patty with cheddar cheese", price: 10.99 },
+                        { id: 5, restaurantId: 3, name: "California Roll", description: "Crab, avocado, cucumber", price: 8.99 },
+                        { id: 6, restaurantId: 3, name: "Salmon Nigiri", description: "Fresh salmon on rice", price: 7.99 },
+                        { id: 7, restaurantId: 4, name: "Beef Tacos", description: "3 soft tacos with seasoned beef", price: 11.99 }
+                    ],
+                    orders: [],
+                    addresses: [
+                        { id: 1, userId: 1, name: "Home", address: "123 Main St, Apt 4B", isDefault: true },
+                        { id: 2, userId: 1, name: "Work", address: "456 Business Ave, Suite 100", isDefault: false }
+                    ],
+                    notifications: [
+                        { id: 1, title: "Welcome to FoodExpress", message: "Get 20% off your first order!", read: true, date: "2023-10-10" },
+                        { id: 2, title: "Order Update", message: "Your order #001 is being prepared", read: false, date: "2023-10-15" }
+                    ]
+                };
+                
+                localStorage.setItem('foodDeliveryAppData', JSON.stringify(mockData));
+                console.log("Mock data initialized in localStorage");
+            }
+            
+            loadAppData();
+            updateDataSummary();
+            updateMobileTime();
+        }
+
+        // Load data from localStorage
+        function loadAppData() {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            
+            appState.restaurants = data.restaurants || [];
+            appState.orders = data.orders || [];
+            appState.addresses = data.addresses || [];
+            appState.notifications = data.notifications || [];
+            
+            // Load settings
+            const savedSettings = localStorage.getItem('foodDeliverySettings');
+            if (savedSettings) {
+                appState.settings = JSON.parse(savedSettings);
+            }
+            
+            // Load cart from localStorage if exists
+            const savedCart = localStorage.getItem('foodDeliveryCart');
+            if (savedCart) {
+                appState.cart = JSON.parse(savedCart);
+                updateCartCount();
+            }
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('foodDeliveryUser');
+            if (savedUser) {
+                appState.currentUser = JSON.parse(savedUser);
+                appState.isLoggedIn = true;
+            }
+        }
+
+        // Save data to localStorage
+        function saveAppData() {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            
+            // Update only the parts we're managing
+            data.restaurants = appState.restaurants;
+            data.orders = appState.orders;
+            data.addresses = appState.addresses;
+            data.notifications = appState.notifications;
+            
+            localStorage.setItem('foodDeliveryAppData', JSON.stringify(data));
+            localStorage.setItem('foodDeliverySettings', JSON.stringify(appState.settings));
+            updateDataSummary();
+        }
+
+        // Update cart in localStorage
+        function saveCart() {
+            localStorage.setItem('foodDeliveryCart', JSON.stringify(appState.cart));
+            updateCartCount();
+        }
+
+        // Update user in localStorage
+        function saveUser() {
+            if (appState.currentUser) {
+                localStorage.setItem('foodDeliveryUser', JSON.stringify(appState.currentUser));
+            }
+        }
+
+        // Update data summary display
+        function updateDataSummary() {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const summary = document.getElementById('data-summary');
+            
+            const usersCount = data.users ? data.users.length : 0;
+            const restaurantsCount = data.restaurants ? data.restaurants.length : 0;
+            const ordersCount = data.orders ? data.orders.length : 0;
+            const addressesCount = data.addresses ? data.addresses.length : 0;
+            const cartCount = appState.cart ? appState.cart.length : 0;
+            const notificationsCount = data.notifications ? data.notifications.length : 0;
+            
+            summary.innerHTML = `
+                <div class="grid grid-cols-2 gap-2">
+                    <div>Users: <span class="font-bold">${usersCount}</span></div>
+                    <div>Restaurants: <span class="font-bold">${restaurantsCount}</span></div>
+                    <div>Orders: <span class="font-bold">${ordersCount}</span></div>
+                    <div>Addresses: <span class="font-bold">${addressesCount}</span></div>
+                    <div>Cart Items: <span class="font-bold">${cartCount}</span></div>
+                    <div>Notifications: <span class="font-bold">${notificationsCount}</span></div>
+                </div>
+            `;
+        }
+
+        // Update cart count in UI
+        function updateCartCount() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = appState.cart.reduce((total, item) => total + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+        }
+
+        // Update mobile time
+        function updateMobileTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('mobile-time').textContent = timeString;
+            
+            // Update every minute
+            setTimeout(updateMobileTime, 60000);
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            // Add to screen content
+            const screenContent = document.getElementById('screen-content');
+            screenContent.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Screen Management
+        function showScreen(screenName, data = null) {
+            appState.currentScreen = screenName;
+            const contentDiv = document.getElementById('app-content');
+            
+            // Hide bottom nav on auth screens
+            const bottomNav = document.getElementById('bottom-nav');
+            if (screenName === 'splash' || screenName === 'login' || screenName === 'otp') {
+                bottomNav.classList.add('hidden');
+            } else {
+                bottomNav.classList.remove('hidden');
+                updateActiveTab(screenName);
+            }
+            
+            // Clear and render new screen
+            contentDiv.innerHTML = '';
+            contentDiv.appendChild(renderScreen(screenName, data));
+            
+            // Add fade-in animation
+            contentDiv.classList.add('fade-in');
+            setTimeout(() => contentDiv.classList.remove('fade-in'), 300);
+        }
+
+        // Update active tab in bottom nav
+        function updateActiveTab(activeScreen) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const screen = btn.getAttribute('data-screen');
+                if (screen === activeScreen) {
+                    btn.classList.remove('text-gray-500');
+                    btn.classList.add('text-primary');
+                    btn.querySelector('span').classList.add('font-medium');
+                } else {
+                    btn.classList.remove('text-primary');
+                    btn.classList.add('text-gray-500');
+                    btn.querySelector('span').classList.remove('font-medium');
+                }
+            });
+        }
+
+        // Screen Renderers
+        function renderScreen(screenName, data) {
+            switch(screenName) {
+                case 'splash':
+                    return renderSplashScreen();
+                case 'login':
+                    return renderLoginScreen();
+                case 'home':
+                    return renderHomeScreen();
+                case 'restaurant':
+                    return renderRestaurantScreen(data);
+                case 'cart':
+                    return renderCartScreen();
+                case 'checkout':
+                    return renderCheckoutScreen();
+                case 'order-confirmation':
+                    return renderOrderConfirmationScreen(data);
+                case 'orders':
+                    return renderOrdersScreen();
+                case 'profile':
+                    return renderProfileScreen();
+                case 'addresses':
+                    return renderAddressesScreen();
+                case 'add-address':
+                    return renderAddAddressScreen();
+                case 'notifications':
+                    return renderNotificationsScreen();
+                case 'help-support':
+                    return renderHelpSupportScreen();
+                case 'settings':
+                    return renderSettingsScreen();
+                default:
+                    return renderHomeScreen();
+            }
+        }
+
+        // Splash Screen
+        function renderSplashScreen() {
+            const div = document.createElement('div');
+            div.className = 'splash-screen h-full flex flex-col items-center justify-center';
+            div.innerHTML = `
+                <div class="text-center mb-12">
+                    <div class="w-24 h-24 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-utensils text-white text-4xl"></i>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-2">Food<span class="text-gray-500">Express</span></h1>
+                    <p class="text-gray-600">Delivering happiness to your door</p>
+                </div>
+                
+                <div class="w-full px-8">
+                    <button id="get-started-btn" class="w-full bg-black text-white py-4 rounded-lg font-semibold mb-4 hover:bg-gray-800 transition-colors">
+                        Get Started
+                    </button>
+                    <p class="text-center text-gray-500 text-sm">Already have an account? 
+                        <button id="login-link" class="text-black font-medium">Login</button>
+                    </p>
+                </div>
+            `;
+            
+            // Add event listeners after rendering
+            setTimeout(() => {
+                document.getElementById('get-started-btn').addEventListener('click', () => {
+                    // Auto-login for demo purposes
+                    appState.currentUser = { id: 1, name: "John Doe", phone: "+1234567890" };
+                    appState.isLoggedIn = true;
+                    saveUser();
+                    showScreen('home');
+                });
+                
+                document.getElementById('login-link').addEventListener('click', () => {
+                    showScreen('login');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Login Screen
+        function renderLoginScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Login</h1>
+                    <p class="text-gray-600">Enter your phone number to continue</p>
+                </div>
+                
+                <div class="mb-8">
+                    <label class="block text-gray-700 mb-2">Phone Number</label>
+                    <input type="tel" id="phone-input" placeholder="+1234567890" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black">
+                </div>
+                
+                <button id="send-otp-btn" class="w-full bg-black text-white py-4 rounded-lg font-semibold mb-6 hover:bg-gray-800 transition-colors">
+                    Send OTP
+                </button>
+                
+                <div class="text-center text-gray-500 text-sm">
+                    <p>By continuing, you agree to our Terms of Service</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('splash');
+                });
+                
+                document.getElementById('send-otp-btn').addEventListener('click', () => {
+                    // For demo, just log in the user
+                    const phone = document.getElementById('phone-input').value;
+                    if (phone) {
+                        appState.currentUser = { id: 1, name: "John Doe", phone: phone };
+                        appState.isLoggedIn = true;
+                        saveUser();
+                        showScreen('home');
+                    }
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Home Screen
+        function renderHomeScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <p class="text-gray-600 text-sm">Delivery to</p>
+                            <div class="flex items-center">
+                                <h2 class="font-bold text-lg">Home</h2>
+                                <i class="fas fa-chevron-down ml-2 text-gray-500"></i>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-gray-700"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Search for restaurants or dishes" 
+                               class="w-full bg-gray-100 rounded-lg pl-10 pr-4 py-3 focus:outline-none">
+                    </div>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    <h3 class="text-xl font-bold mb-4">Restaurants Near You</h3>
+                    
+                    <div id="restaurants-list" class="space-y-6">
+                        <!-- Restaurants will be loaded here -->
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                // Load restaurants
+                renderRestaurantsList();
+                
+                // Add event listeners to restaurant cards
+                document.querySelectorAll('.restaurant-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        const restaurantId = parseInt(this.getAttribute('data-id'));
+                        const restaurant = appState.restaurants.find(r => r.id === restaurantId);
+                        showScreen('restaurant', restaurant);
+                    });
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Restaurant Screen
+        function renderRestaurantScreen(restaurant) {
+            if (!restaurant) return renderHomeScreen();
+            
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex items-center mb-4">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">${restaurant.name}</h2>
+                    </div>
+                    
+                    <div class="flex items-center text-gray-600 mb-2">
+                        <i class="fas fa-star text-yellow-500 mr-1"></i>
+                        <span class="mr-4">${restaurant.rating}</span>
+                        <i class="fas fa-clock mr-1"></i>
+                        <span>${restaurant.deliveryTime}</span>
+                        <span class="mx-2">•</span>
+                        <span class="${restaurant.isOpen ? 'text-green-600' : 'text-red-600'}">
+                            ${restaurant.isOpen ? 'Open Now' : 'Closed'}
+                        </span>
+                    </div>
+                    
+                    <p class="text-gray-600">${restaurant.cuisine} • $$</p>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    <h3 class="text-lg font-bold mb-4">Menu</h3>
+                    
+                    <div id="menu-items-list" class="space-y-6">
+                        <!-- Menu items will be loaded here -->
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                // Load menu items
+                renderMenuItems(restaurant.id);
+                
+                // Back button
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('home');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Cart Screen
+        function renderCartScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex items-center mb-4">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Your Cart</h2>
+                    </div>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    ${appState.cart.length === 0 ? 
+                        `<div class="text-center py-12">
+                            <i class="fas fa-shopping-cart text-gray-300 text-6xl mb-4"></i>
+                            <p class="text-gray-500">Your cart is empty</p>
+                            <button id="browse-restaurants" class="mt-4 bg-black text-white px-6 py-3 rounded-lg font-medium">
+                                Browse Restaurants
+                            </button>
+                        </div>` 
+                        : 
+                        `<div id="cart-items-list" class="space-y-4 mb-6">
+                            <!-- Cart items will be loaded here -->
+                        </div>
+                        <div class="border-t pt-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span id="cart-subtotal" class="font-medium">$0.00</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Delivery Fee</span>
+                                <span class="font-medium">$2.99</span>
+                            </div>
+                            <div class="flex justify-between mb-4 font-bold text-lg">
+                                <span>Total</span>
+                                <span id="cart-total">$0.00</span>
+                            </div>
+                            <button id="checkout-btn" class="w-full bg-black text-white py-4 rounded-lg font-semibold hover:bg-gray-800 transition-colors">
+                                Proceed to Checkout
+                            </button>
+                        </div>`
+                    }
+                </div>
+            `;
+            
+            setTimeout(() => {
+                if (appState.cart.length > 0) {
+                    renderCartItems();
+                    updateCartTotals();
+                }
+                
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('home');
+                });
+                
+                const browseBtn = document.getElementById('browse-restaurants');
+                if (browseBtn) {
+                    browseBtn.addEventListener('click', () => {
+                        showScreen('home');
+                    });
+                }
+                
+                const checkoutBtn = document.getElementById('checkout-btn');
+                if (checkoutBtn) {
+                    checkoutBtn.addEventListener('click', () => {
+                        showScreen('checkout');
+                    });
+                }
+            }, 10);
+            
+            return div;
+        }
+
+        // Checkout Screen
+        function renderCheckoutScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex items-center mb-4">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Checkout</h2>
+                    </div>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    <div class="mb-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg">Delivery Address</h3>
+                            <button id="change-address" class="text-black font-medium">Change</button>
+                        </div>
+                        <div id="selected-address" class="border rounded-lg p-4">
+                            <!-- Address will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="font-bold text-lg mb-4">Payment Method</h3>
+                        <div class="space-y-3" id="payment-methods">
+                            <!-- Payment methods will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="font-bold text-lg mb-4">Order Summary</h3>
+                        <div id="order-summary-items">
+                            <!-- Order items will be loaded here -->
+                        </div>
+                        <div class="border-t pt-4 space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span id="order-subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Delivery Fee</span>
+                                <span>$2.99</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-lg pt-2">
+                                <span>Total</span>
+                                <span id="order-total">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                renderSelectedAddress();
+                renderPaymentMethods();
+                renderOrderSummary();
+                updateOrderTotals();
+                
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('cart');
+                });
+                
+                document.getElementById('change-address').addEventListener('click', () => {
+                    showScreen('addresses');
+                });
+                
+                document.getElementById('place-order-btn').addEventListener('click', () => {
+                    placeOrder();
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Order Confirmation Screen
+        function renderOrderConfirmationScreen(order) {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 flex flex-col items-center justify-center px-6 order-placed-animation';
+            div.innerHTML = `
+                <div class="text-center">
+                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-check text-green-600 text-4xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold mb-4">Order Confirmed!</h1>
+                    <p class="text-gray-600 mb-2">Your order #${order.id} has been placed successfully.</p>
+                    <p class="text-gray-600 mb-8">We'll notify you when your order status updates.</p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-6 mb-8 w-full">
+                        <div class="flex justify-between mb-4">
+                            <span class="text-gray-600">Estimated Delivery</span>
+                            <span class="font-bold">30-40 minutes</span>
+                        </div>
+                        <div class="flex justify-between mb-4">
+                            <span class="text-gray-600">Order Total</span>
+                            <span class="font-bold">$${order.total.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Payment Method</span>
+                            <span class="font-bold">Credit Card</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4 w-full">
+                        <button id="track-order-btn" class="flex-1 bg-black text-white py-3 rounded-lg font-medium">
+                            Track Order
+                        </button>
+                        <button id="back-to-home-btn" class="flex-1 border border-black text-black py-3 rounded-lg font-medium">
+                            Back to Home
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('track-order-btn').addEventListener('click', () => {
+                    showScreen('orders');
+                });
+                
+                document.getElementById('back-to-home-btn').addEventListener('click', () => {
+                    showScreen('home');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Orders Screen
+        function renderOrdersScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex items-center mb-4">
+                        <h2 class="text-xl font-bold">Your Orders</h2>
+                    </div>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    ${appState.orders.length === 0 ? 
+                        `<div class="text-center py-12">
+                            <i class="fas fa-clipboard-list text-gray-300 text-6xl mb-4"></i>
+                            <p class="text-gray-500">You have no orders yet</p>
+                            <button id="browse-restaurants" class="mt-4 bg-black text-white px-6 py-3 rounded-lg font-medium">
+                                Browse Restaurants
+                            </button>
+                        </div>` 
+                        : 
+                        `<div id="orders-list" class="space-y-4">
+                            <!-- Orders will be loaded here -->
+                        </div>`
+                    }
+                </div>
+            `;
+            
+            setTimeout(() => {
+                if (appState.orders.length > 0) {
+                    renderOrdersList();
+                }
+                
+                const browseBtn = document.getElementById('browse-restaurants');
+                if (browseBtn) {
+                    browseBtn.addEventListener('click', () => {
+                        showScreen('home');
+                    });
+                }
+            }, 10);
+            
+            return div;
+        }
+
+        // Profile Screen
+        function renderProfileScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="sticky top-0 bg-white z-10 pt-2 px-6 pb-4 border-b">
+                    <div class="flex items-center mb-4">
+                        <h2 class="text-xl font-bold">Profile</h2>
+                    </div>
+                </div>
+                
+                <div class="px-6 pt-6">
+                    <div class="flex items-center mb-8">
+                        <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-user text-3xl text-gray-700"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">${appState.currentUser ? appState.currentUser.name : 'Guest User'}</h3>
+                            <p class="text-gray-600">${appState.currentUser ? appState.currentUser.phone : 'Not logged in'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <button id="addresses-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt text-gray-500 mr-3"></i>
+                                <span>Saved Addresses</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button id="notifications-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-bell text-gray-500 mr-3"></i>
+                                <span>Notifications</span>
+                                ${getUnreadNotificationsCount() > 0 ? 
+                                    `<span class="ml-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">${getUnreadNotificationsCount()}</span>` 
+                                    : ''}
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button id="help-support-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-question-circle text-gray-500 mr-3"></i>
+                                <span>Help & Support</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button id="settings-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-cog text-gray-500 mr-3"></i>
+                                <span>Settings</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        ${appState.isLoggedIn ? 
+                            `<button id="logout-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 mt-8">
+                                <div class="flex items-center text-red-600">
+                                    <i class="fas fa-sign-out-alt mr-3"></i>
+                                    <span>Logout</span>
+                                </div>
+                            </button>` 
+                            : 
+                            `<button id="login-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 mt-8">
+                                <div class="flex items-center text-black">
+                                    <i class="fas fa-sign-in-alt mr-3"></i>
+                                    <span>Login</span>
+                                </div>
+                            </button>`
+                        }
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('addresses-btn').addEventListener('click', () => {
+                    showScreen('addresses');
+                });
+                
+                document.getElementById('notifications-btn').addEventListener('click', () => {
+                    showScreen('notifications');
+                });
+                
+                document.getElementById('help-support-btn').addEventListener('click', () => {
+                    showScreen('help-support');
+                });
+                
+                document.getElementById('settings-btn').addEventListener('click', () => {
+                    showScreen('settings');
+                });
+                
+                if (appState.isLoggedIn) {
+                    document.getElementById('logout-btn').addEventListener('click', () => {
+                        appState.currentUser = null;
+                        appState.isLoggedIn = false;
+                        localStorage.removeItem('foodDeliveryUser');
+                        showScreen('splash');
+                    });
+                } else {
+                    document.getElementById('login-btn').addEventListener('click', () => {
+                        showScreen('login');
+                    });
+                }
+            }, 10);
+            
+            return div;
+        }
+
+        // Helper Functions for Rendering
+        function renderRestaurantsList() {
+            const container = document.getElementById('restaurants-list');
+            if (!container) return;
+            
+            container.innerHTML = appState.restaurants.map(restaurant => `
+                <div class="restaurant-card border rounded-lg overflow-hidden cursor-pointer" data-id="${restaurant.id}">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center">
+                        <i class="fas fa-${restaurant.image} text-5xl text-gray-600"></i>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-lg">${restaurant.name}</h4>
+                            <span class="flex items-center bg-gray-100 px-2 py-1 rounded text-sm">
+                                <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                ${restaurant.rating}
+                            </span>
+                        </div>
+                        <div class="flex items-center text-gray-600 mb-2">
+                            <span class="mr-3">${restaurant.cuisine}</span>
+                            <span>•</span>
+                            <span class="ml-3">${restaurant.deliveryTime}</span>
+                        </div>
+                        <div class="${restaurant.isOpen ? 'text-green-600' : 'text-red-600'}">
+                            ${restaurant.isOpen ? 'Open Now' : 'Closed'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMenuItems(restaurantId) {
+            const container = document.getElementById('menu-items-list');
+            if (!container) return;
+            
+            // Get menu items for this restaurant
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            const restaurantItems = menuItems.filter(item => item.restaurantId === restaurantId);
+            
+            container.innerHTML = restaurantItems.map(item => `
+                <div class="border rounded-lg p-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-lg">${item.name}</h4>
+                            <p class="text-gray-600 text-sm mt-1">${item.description}</p>
+                        </div>
+                        <span class="font-bold ml-4">$${item.price.toFixed(2)}</span>
+                    </div>
+                    <button class="add-to-cart-btn w-full bg-black text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors mt-4"
+                            data-item-id="${item.id}">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+            
+            // Add event listeners to Add to Cart buttons
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    addToCart(itemId);
+                });
+            });
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-list');
+            if (!container) return;
+            
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            
+            container.innerHTML = appState.cart.map(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.menuItemId);
+                if (!menuItem) return '';
+                
+                return `
+                    <div class="border rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-grow">
+                                <h4 class="font-bold">${menuItem.name}</h4>
+                                <p class="text-gray-600 text-sm mt-1">$${menuItem.price.toFixed(2)} each</p>
+                            </div>
+                            <span class="font-bold">$${(menuItem.price * cartItem.quantity).toFixed(2)}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <div class="flex items-center border rounded-lg">
+                                <button class="decrease-qty px-3 py-2" data-item-id="${cartItem.menuItemId}">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="px-4">${cartItem.quantity}</span>
+                                <button class="increase-qty px-3 py-2" data-item-id="${cartItem.menuItemId}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <button class="remove-item text-red-600 font-medium" data-item-id="${cartItem.menuItemId}">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners
+            document.querySelectorAll('.increase-qty').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    updateCartItemQuantity(itemId, 1);
+                });
+            });
+            
+            document.querySelectorAll('.decrease-qty').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    updateCartItemQuantity(itemId, -1);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    removeFromCart(itemId);
+                });
+            });
+        }
+
+        function renderSelectedAddress() {
+            const container = document.getElementById('selected-address');
+            if (!container) return;
+            
+            const defaultAddress = appState.addresses.find(addr => addr.isDefault);
+            
+            if (defaultAddress) {
+                container.innerHTML = `
+                    <p class="font-medium">${defaultAddress.name}</p>
+                    <p class="text-gray-600">${defaultAddress.address}</p>
+                `;
+            } else {
+                container.innerHTML = `
+                    <p class="text-gray-600">No address selected</p>
+                `;
+            }
+        }
+
+        function renderPaymentMethods() {
+            const container = document.getElementById('payment-methods');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="payment-method flex items-center border rounded-lg p-4 selected" data-method="card">
+                    <i class="fas fa-credit-card text-black mr-3"></i>
+                    <span class="flex-grow">Credit Card</span>
+                    <i class="fas fa-check text-black"></i>
+                </div>
+                <div class="payment-method flex items-center border rounded-lg p-4" data-method="cash">
+                    <i class="fas fa-money-bill-wave text-gray-400 mr-3"></i>
+                    <span class="flex-grow">Cash on Delivery</span>
+                </div>
+            `;
+            
+            // Add event listeners
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    // Remove selected class from all
+                    document.querySelectorAll('.payment-method').forEach(m => {
+                        m.classList.remove('selected');
+                        m.querySelector('i.fa-check')?.classList.add('hidden');
+                        m.querySelector('i:not(.fa-check)').classList.remove('text-black');
+                        m.querySelector('i:not(.fa-check)').classList.add('text-gray-400');
+                    });
+                    
+                    // Add selected class to clicked
+                    this.classList.add('selected');
+                    const checkIcon = this.querySelector('i.fa-check');
+                    if (checkIcon) checkIcon.classList.remove('hidden');
+                    this.querySelector('i:not(.fa-check)').classList.remove('text-gray-400');
+                    this.querySelector('i:not(.fa-check)').classList.add('text-black');
+                });
+            });
+        }
+
+        function renderOrderSummary() {
+            const container = document.getElementById('order-summary-items');
+            if (!container) return;
+            
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            
+            container.innerHTML = appState.cart.map(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.menuItemId);
+                if (!menuItem) return '';
+                
+                return `
+                    <div class="flex justify-between items-center py-2">
+                        <div>
+                            <span class="font-medium">${cartItem.quantity}x</span>
+                            <span class="ml-2">${menuItem.name}</span>
+                        </div>
+                        <span>$${(menuItem.price * cartItem.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrdersList() {
+            const container = document.getElementById('orders-list');
+            if (!container) return;
+            
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const restaurants = data.restaurants || [];
+            
+            container.innerHTML = appState.orders.map(order => {
+                const restaurant = restaurants.find(r => r.id === order.restaurantId);
+                const statusClass = `status-${order.status.replace(/\s+/g, '-')}`;
+                
+                return `
+                    <div class="border rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-bold">${restaurant ? restaurant.name : 'Restaurant'}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${order.date} • $${order.total.toFixed(2)}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-medium ${statusClass}">
+                                ${order.status}
+                            </span>
+                        </div>
+                        <p class="text-gray-600 text-sm">${order.deliveryAddress}</p>
+                        <div class="mt-4">
+                            <p class="text-sm font-medium">Order #${order.id}</p>
+                            <button class="view-order-details text-black text-sm font-medium mt-2" data-order-id="${order.id}">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners
+            document.querySelectorAll('.view-order-details').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    viewOrderDetails(orderId);
+                });
+            });
+        }
+
+        // Address Screens
+        function renderAddressesScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Saved Addresses</h1>
+                </div>
+                
+                <div class="space-y-4" id="addresses-list">
+                    <!-- Addresses will be loaded here -->
+                </div>
+                
+                <button id="add-address-btn" class="w-full border-2 border-dashed border-gray-300 rounded-lg py-4 mt-8 hover:bg-gray-50">
+                    <i class="fas fa-plus mr-2"></i> Add New Address
+                </button>
+            `;
+            
+            setTimeout(() => {
+                renderAddressesList();
+                
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+                
+                document.getElementById('add-address-btn').addEventListener('click', () => {
+                    showScreen('add-address');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        function renderAddressesList() {
+            const container = document.getElementById('addresses-list');
+            if (!container) return;
+            
+            container.innerHTML = appState.addresses.map(address => `
+                <div class="border rounded-lg p-4 ${address.isDefault ? 'border-black' : ''}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-grow">
+                            <div class="flex items-center">
+                                <h4 class="font-bold">${address.name}</h4>
+                                ${address.isDefault ? 
+                                    `<span class="ml-3 bg-black text-white text-xs px-2 py-1 rounded">Default</span>` : ''}
+                            </div>
+                            <p class="text-gray-600 mt-1">${address.address}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="edit-address text-black" data-id="${address.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            ${!address.isDefault ? 
+                                `<button class="delete-address text-red-600" data-id="${address.id}">
+                                    <i class="fas fa-trash"></i>
+                                </button>` : ''}
+                        </div>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        ${!address.isDefault ? 
+                            `<button class="set-default-address text-sm text-black font-medium" data-id="${address.id}">
+                                Set as Default
+                            </button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-address').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const addressId = parseInt(this.getAttribute('data-id'));
+                    editAddress(addressId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-address').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const addressId = parseInt(this.getAttribute('data-id'));
+                    deleteAddress(addressId);
+                });
+            });
+            
+            document.querySelectorAll('.set-default-address').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const addressId = parseInt(this.getAttribute('data-id'));
+                    setDefaultAddress(addressId);
+                });
+            });
+        }
+
+        function renderAddAddressScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Add New Address</h1>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Address Name</label>
+                        <input type="text" id="address-name" placeholder="Home, Work, etc." 
+                               class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-2">Full Address</label>
+                        <textarea id="address-details" rows="3" placeholder="Street, City, State, ZIP Code"
+                                  class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black"></textarea>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <input type="checkbox" id="default-address" class="mr-3 h-5 w-5">
+                        <label for="default-address" class="text-gray-700">Set as default address</label>
+                    </div>
+                </div>
+                
+                <button id="save-address-btn" class="w-full bg-black text-white py-4 rounded-lg font-semibold mt-8 hover:bg-gray-800 transition-colors">
+                    Save Address
+                </button>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('addresses');
+                });
+                
+                document.getElementById('save-address-btn').addEventListener('click', () => {
+                    saveAddress();
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Notifications Screen
+        function renderNotificationsScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Notifications</h1>
+                </div>
+                
+                <div class="space-y-4" id="notifications-list">
+                    <!-- Notifications will be loaded here -->
+                </div>
+                
+                ${appState.notifications.length === 0 ? 
+                    `<div class="text-center py-12">
+                        <i class="fas fa-bell-slash text-gray-300 text-6xl mb-4"></i>
+                        <p class="text-gray-500">No notifications yet</p>
+                    </div>` : ''
+                }
+            `;
+            
+            setTimeout(() => {
+                renderNotificationsList();
+                
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        function renderNotificationsList() {
+            const container = document.getElementById('notifications-list');
+            if (!container) return;
+            
+            container.innerHTML = appState.notifications.map(notification => `
+                <div class="border rounded-lg p-4 ${notification.read ? 'bg-gray-50' : 'bg-white'}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-grow">
+                            <h4 class="font-bold">${notification.title}</h4>
+                            <p class="text-gray-600 mt-1">${notification.message}</p>
+                            <p class="text-gray-400 text-sm mt-2">${notification.date}</p>
+                        </div>
+                        ${!notification.read ? 
+                            `<span class="ml-3 bg-red-500 text-white text-xs rounded-full w-3 h-3"></span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Mark all notifications as read
+            appState.notifications.forEach(notification => {
+                notification.read = true;
+            });
+            saveAppData();
+        }
+
+        // Help & Support Screen
+        function renderHelpSupportScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Help & Support</h1>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="border rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-3">Frequently Asked Questions</h3>
+                        <div class="space-y-3">
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">How do I track my order?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    You can track your order in the "Orders" section of the app. We'll also send you notifications when your order status updates.
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">What payment methods do you accept?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    We accept credit cards, debit cards, and cash on delivery.
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">How do I change my delivery address?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    Go to your Profile > Saved Addresses to add, edit, or delete addresses. You can set a default address for faster checkout.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-3">Contact Support</h3>
+                        <p class="text-gray-600 mb-4">Need more help? Our support team is available 24/7.</p>
+                        <div class="space-y-3">
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-phone text-gray-500 mr-3"></i>
+                                <span>Call Support: 1-800-FOOD-APP</span>
+                            </button>
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-envelope text-gray-500 mr-3"></i>
+                                <span>Email: support@foodexpress.com</span>
+                            </button>
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-comment-alt text-gray-500 mr-3"></i>
+                                <span>Live Chat</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+                
+                // FAQ toggle functionality
+                document.querySelectorAll('.faq-item button').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const answer = this.parentElement.querySelector('.faq-answer');
+                        const icon = this.querySelector('i');
+                        
+                        if (answer.classList.contains('hidden')) {
+                            answer.classList.remove('hidden');
+                            icon.classList.remove('fa-chevron-down');
+                            icon.classList.add('fa-chevron-up');
+                        } else {
+                            answer.classList.add('hidden');
+                            icon.classList.remove('fa-chevron-up');
+                            icon.classList.add('fa-chevron-down');
+                        }
+                    });
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Settings Screen
+        function renderSettingsScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-black mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">Settings</h1>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="border rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-4">Notifications</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span>Push Notifications</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="push-notifications" class="sr-only peer" ${appState.settings.pushNotifications ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Email Notifications</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="email-notifications" class="sr-only peer" ${appState.settings.emailNotifications ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-4">Preferences</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span>Dark Mode</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="dark-mode" class="sr-only peer" ${appState.settings.darkMode ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Save Payment Info</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="save-payment-info" class="sr-only peer" ${appState.settings.savePaymentInfo ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-4">About</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span>App Version</span>
+                                <span class="text-gray-600">2.1.0</span>
+                            </div>
+                            <button class="w-full text-left">
+                                <span class="text-black font-medium">Terms of Service</span>
+                            </button>
+                            <button class="w-full text-left">
+                                <span class="text-black font-medium">Privacy Policy</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button id="clear-cache-btn" class="w-full border rounded-lg p-4 text-red-600 font-medium hover:bg-gray-50">
+                        Clear Cache
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+                
+                // Settings toggles
+                document.getElementById('push-notifications').addEventListener('change', function() {
+                    appState.settings.pushNotifications = this.checked;
+                    saveAppData();
+                    showNotification(`Push notifications ${this.checked ? 'enabled' : 'disabled'}`, 'info');
+                });
+                
+                document.getElementById('email-notifications').addEventListener('change', function() {
+                    appState.settings.emailNotifications = this.checked;
+                    saveAppData();
+                    showNotification(`Email notifications ${this.checked ? 'enabled' : 'disabled'}`, 'info');
+                });
+                
+                document.getElementById('dark-mode').addEventListener('change', function() {
+                    appState.settings.darkMode = this.checked;
+                    saveAppData();
+                    showNotification(`Dark mode ${this.checked ? 'enabled' : 'disabled'}`, 'info');
+                });
+                
+                document.getElementById('save-payment-info').addEventListener('change', function() {
+                    appState.settings.savePaymentInfo = this.checked;
+                    saveAppData();
+                    showNotification(`Payment info saving ${this.checked ? 'enabled' : 'disabled'}`, 'info');
+                });
+                
+                document.getElementById('clear-cache-btn').addEventListener('click', function() {
+                    if (confirm('Are you sure you want to clear the cache? This will not delete your orders or addresses.')) {
+                        // Clear cart only
+                        appState.cart = [];
+                        saveCart();
+                        showNotification('Cache cleared successfully', 'success');
+                    }
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Cart Operations
+        function addToCart(menuItemId) {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            const menuItem = menuItems.find(item => item.id === menuItemId);
+            
+            if (!menuItem) return;
+            
+            // Check if item is already in cart
+            const existingItem = appState.cart.find(item => item.menuItemId === menuItemId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                appState.cart.push({
+                    menuItemId: menuItemId,
+                    quantity: 1,
+                    price: menuItem.price
+                });
+            }
+            
+            saveCart();
+            
+            // Show notification
+            showNotification(`${menuItem.name} added to cart!`, 'success');
+        }
+
+        function updateCartItemQuantity(menuItemId, change) {
+            const itemIndex = appState.cart.findIndex(item => item.menuItemId === menuItemId);
+            
+            if (itemIndex !== -1) {
+                appState.cart[itemIndex].quantity += change;
+                
+                // Remove item if quantity is 0 or less
+                if (appState.cart[itemIndex].quantity <= 0) {
+                    appState.cart.splice(itemIndex, 1);
+                }
+                
+                saveCart();
+                
+                // Re-render cart screen if we're on it
+                if (appState.currentScreen === 'cart') {
+                    showScreen('cart');
+                } else {
+                    updateCartCount();
+                }
+            }
+        }
+
+        function removeFromCart(menuItemId) {
+            appState.cart = appState.cart.filter(item => item.menuItemId !== menuItemId);
+            saveCart();
+            
+            // Re-render cart screen if we're on it
+            if (appState.currentScreen === 'cart') {
+                showScreen('cart');
+            }
+        }
+
+        function updateCartTotals() {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            
+            let subtotal = 0;
+            appState.cart.forEach(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.menuItemId);
+                if (menuItem) {
+                    subtotal += menuItem.price * cartItem.quantity;
+                }
+            });
+            
+            const deliveryFee = 2.99;
+            const total = subtotal + deliveryFee;
+            
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            
+            if (subtotalEl) subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+            if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function updateOrderTotals() {
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            
+            let subtotal = 0;
+            appState.cart.forEach(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.menuItemId);
+                if (menuItem) {
+                    subtotal += menuItem.price * cartItem.quantity;
+                }
+            });
+            
+            const deliveryFee = 2.99;
+            const total = subtotal + deliveryFee;
+            
+            const subtotalEl = document.getElementById('order-subtotal');
+            const totalEl = document.getElementById('order-total');
+            
+            if (subtotalEl) subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+            if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Address Operations
+        function saveAddress() {
+            const name = document.getElementById('address-name').value;
+            const details = document.getElementById('address-details').value;
+            const isDefault = document.getElementById('default-address').checked;
+            
+            if (!name || !details) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Create new address
+            const newAddress = {
+                id: appState.addresses.length > 0 ? Math.max(...appState.addresses.map(a => a.id)) + 1 : 1,
+                userId: appState.currentUser ? appState.currentUser.id : 1,
+                name: name,
+                address: details,
+                isDefault: isDefault
+            };
+            
+            // If this is default, remove default from others
+            if (isDefault) {
+                appState.addresses.forEach(addr => addr.isDefault = false);
+            }
+            
+            appState.addresses.push(newAddress);
+            saveAppData();
+            
+            showNotification('Address saved successfully!', 'success');
+            showScreen('addresses');
+        }
+
+        function editAddress(addressId) {
+            const address = appState.addresses.find(a => a.id === addressId);
+            if (!address) return;
+            
+            // For now, just show a notification - in a real app, we'd show an edit form
+            showNotification(`Edit functionality for "${address.name}" would open here`, 'info');
+        }
+
+        function deleteAddress(addressId) {
+            const address = appState.addresses.find(a => a.id === addressId);
+            if (!address) return;
+            
+            if (confirm(`Are you sure you want to delete "${address.name}"?`)) {
+                appState.addresses = appState.addresses.filter(a => a.id !== addressId);
+                saveAppData();
+                showScreen('addresses');
+                showNotification('Address deleted successfully', 'success');
+            }
+        }
+
+        function setDefaultAddress(addressId) {
+            appState.addresses.forEach(addr => {
+                addr.isDefault = (addr.id === addressId);
+            });
+            saveAppData();
+            showScreen('addresses');
+            showNotification('Default address updated', 'success');
+        }
+
+        // Order Operations
+        function placeOrder() {
+            if (appState.cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            
+            const data = JSON.parse(localStorage.getItem('foodDeliveryAppData')) || {};
+            const menuItems = data.menuItems || [];
+            
+            // Calculate total
+            let subtotal = 0;
+            appState.cart.forEach(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.menuItemId);
+                if (menuItem) {
+                    subtotal += menuItem.price * cartItem.quantity;
+                }
+            });
+            
+            const deliveryFee = 2.99;
+            const total = subtotal + deliveryFee;
+            
+            // Get default address
+            const defaultAddress = appState.addresses.find(addr => addr.isDefault);
+            
+            // Create order
+            const newOrder = {
+                id: appState.orders.length > 0 ? Math.max(...appState.orders.map(o => o.id)) + 1 : 1,
+                userId: appState.currentUser ? appState.currentUser.id : 1,
+                restaurantId: 1, // For demo, always use first restaurant
+                items: [...appState.cart],
+                total: total,
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0],
+                deliveryAddress: defaultAddress ? defaultAddress.address : 'No address specified'
+            };
+            
+            // Add to orders
+            appState.orders.unshift(newOrder);
+            
+            // Add notification
+            const newNotification = {
+                id: appState.notifications.length > 0 ? Math.max(...appState.notifications.map(n => n.id)) + 1 : 1,
+                title: "Order Placed",
+                message: `Your order #${newOrder.id} has been placed successfully.`,
+                read: false,
+                date: new Date().toISOString().split('T')[0]
+            };
+            appState.notifications.unshift(newNotification);
+            
+            // Clear cart
+            appState.cart = [];
+            saveCart();
+            
+            // Save to localStorage
+            saveAppData();
+            
+            // Show confirmation screen
+            showScreen('order-confirmation', newOrder);
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            // For now, just show a notification - in a real app, we'd show order details
+            showNotification(`Viewing details for order #${orderId}. Status: ${order.status}`, 'info');
+        }
+
+        function getUnreadNotificationsCount() {
+            return appState.notifications.filter(n => !n.read).length;
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize localStorage data
+            initLocalStorage();
+            
+            // Setup navigation button event listeners
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const screen = this.getAttribute('data-screen');
+                    showScreen(screen);
+                });
+            });
+            
+            // Setup data operation buttons
+            document.getElementById('btn-add-mock-data').addEventListener('click', function() {
+                // Clear existing data and reinitialize
+                localStorage.removeItem('foodDeliveryAppData');
+                localStorage.removeItem('foodDeliveryCart');
+                localStorage.removeItem('foodDeliveryUser');
+                localStorage.removeItem('foodDeliverySettings');
+                
+                // Reset app state
+                appState.cart = [];
+                appState.currentUser = null;
+                appState.isLoggedIn = false;
+                appState.settings = {
+                    pushNotifications: true,
+                    emailNotifications: false,
+                    darkMode: false,
+                    savePaymentInfo: false
+                };
+                
+                // Reinitialize
+                initLocalStorage();
+                
+                // Show splash screen
+                showScreen('splash');
+                
+                showNotification('Mock data reset successfully!', 'success');
+            });
+            
+            document.getElementById('btn-clear-data').addEventListener('click', function() {
+                // Clear all data
+                localStorage.clear();
+                
+                // Reset app state
+                appState.cart = [];
+                appState.currentUser = null;
+                appState.isLoggedIn = false;
+                appState.settings = {
+                    pushNotifications: true,
+                    emailNotifications: false,
+                    darkMode: false,
+                    savePaymentInfo: false
+                };
+                
+                // Show splash screen
+                showScreen('splash');
+                
+                showNotification('All data cleared!', 'success');
+            });
+            
+            // Initial screen
+            showScreen('splash');
+        });
+    </script>
+</body>
+</html>
