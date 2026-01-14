@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard - Food Delivery App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for dashboard charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles */
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-collapsed {
+            width: 70px;
+        }
+        
+        .sidebar-collapsed .sidebar-text {
+            display: none;
+        }
+        
+        .sidebar-collapsed .logo-text {
+            display: none;
+        }
+        
+        .main-content {
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        .mobile-backdrop {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        
+        .mobile-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-accepted {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-preparing {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-ready {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-delivered {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .status-cancelled {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        /* Order card animations */
+        .order-card {
+            transition: all 0.2s ease;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Mobile frame for vendor mobile view */
+        .mobile-frame {
+            width: 375px;
+            height: 812px;
+            border-radius: 40px;
+            border: 12px solid #c0c0c0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
+        }
+        
+        .mobile-screen {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            background: white;
+            border-radius: 28px;
+        }
+        
+        /* Tab active state */
+        .tab-active {
+            background-color: #f3f4f6;
+            color: #111827;
+            font-weight: 600;
+        }
+        
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        /* Notification badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- STICKY NAV BAR - Add this right after the opening <body> tag -->
+<div class="sticky top-0 z-50 w-full bg-gray-800 text-white p-3 shadow-lg">
+    <div class="container mx-auto flex flex-wrap justify-center gap-4">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-home mr-2"></i>Main App
+        </a>
+        <a href="admin.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-cog mr-2"></i>Admin
+        </a>
+        <a href="delivery.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-motorcycle mr-2"></i>Delivery
+        </a>
+        <a href="vendor.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-store mr-2"></i>Vendors
+        </a>
+    </div>
+</div>
+
+    <!-- Desktop/Laptop View -->
+    <div class="hidden lg:flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar bg-white border-r border-gray-200 min-h-screen w-64 flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-store text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="logo-text font-bold text-xl">VendorDash</h1>
+                            <p class="text-xs text-gray-500">Restaurant Panel</p>
+                        </div>
+                    </div>
+                    <button id="toggle-sidebar" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="space-y-1">
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 bg-gray-100 rounded-lg">
+                        <i class="fas fa-tachometer-alt w-6 mr-3"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-clipboard-list w-6 mr-3"></i>
+                        <span class="sidebar-text">Orders</span>
+                        <span class="ml-auto notification-badge">3</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-utensils w-6 mr-3"></i>
+                        <span class="sidebar-text">Menu</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-chart-bar w-6 mr-3"></i>
+                        <span class="sidebar-text">Analytics</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-clock w-6 mr-3"></i>
+                        <span class="sidebar-text">Business Hours</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-cog w-6 mr-3"></i>
+                        <span class="sidebar-text">Settings</span>
+                    </a>
+                </nav>
+                
+                <!-- Restaurant Info -->
+                <div class="mt-12 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-pizza-slice text-gray-600"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="font-bold">Pizza Palace</h3>
+                            <p class="text-xs text-gray-500">Online</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <p class="text-sm text-gray-600">Today's Revenue</p>
+                        <p class="font-bold text-lg">$1,247.50</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content flex-1 overflow-y-auto">
+            <!-- Top Bar -->
+            <div class="bg-white border-b border-gray-200 px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Vendor Dashboard</h1>
+                        <p class="text-gray-600">Welcome back, Pizza Palace!</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="relative p-2 text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-bell text-xl"></i>
+                                <span class="notification-badge">5</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <button id="user-menu-btn" class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-700"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">John Restaurant</p>
+                                    <p class="text-xs text-gray-500">Vendor</p>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-500"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Content -->
+            <div class="p-8">
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Today's Orders</p>
+                                <p class="text-3xl font-bold mt-2">24</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-shopping-bag text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-600 text-sm mt-4">
+                            <i class="fas fa-arrow-up mr-1"></i> 12% from yesterday
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Revenue</p>
+                                <p class="text-3xl font-bold mt-2">$1,247</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-600 text-sm mt-4">
+                            <i class="fas fa-arrow-up mr-1"></i> 8% from yesterday
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Pending Orders</p>
+                                <p class="text-3xl font-bold mt-2">7</p>
+                            </div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-red-600 text-sm mt-4">
+                            <i class="fas fa-arrow-down mr-1"></i> 2 from yesterday
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Avg. Rating</p>
+                                <p class="text-3xl font-bold mt-2">4.7</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-star text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-600 text-sm mt-4">
+                            <i class="fas fa-arrow-up mr-1"></i> 0.2 from last week
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Charts and Recent Orders -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Revenue Chart -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">Revenue Overview</h2>
+                            <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                            </select>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Orders -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">Recent Orders</h2>
+                            <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">View All</a>
+                        </div>
+                        <div class="space-y-4">
+                            <!-- Order items will be loaded here -->
+                            <div id="recent-orders-list">
+                                <!-- Dynamic content -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mt-8 bg-white rounded-xl border border-gray-200 p-6">
+                    <h2 class="text-xl font-bold mb-6">Quick Actions</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <button class="quick-action-btn flex flex-col items-center justify-center p-6 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3">
+                                <i class="fas fa-plus text-blue-600 text-xl"></i>
+                            </div>
+                            <span class="font-medium">Add Menu Item</span>
+                        </button>
+                        
+                        <button class="quick-action-btn flex flex-col items-center justify-center p-6 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3">
+                                <i class="fas fa-edit text-green-600 text-xl"></i>
+                            </div>
+                            <span class="font-medium">Update Hours</span>
+                        </button>
+                        
+                        <button class="quick-action-btn flex flex-col items-center justify-center p-6 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3">
+                                <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                            </div>
+                            <span class="font-medium">View Analytics</span>
+                        </button>
+                        
+                        <button class="quick-action-btn flex flex-col items-center justify-center p-6 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-3">
+                                <i class="fas fa-headset text-red-600 text-xl"></i>
+                            </div>
+                            <span class="font-medium">Contact Support</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile View -->
+    <div class="lg:hidden">
+        <!-- Mobile Header -->
+        <div class="bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <button id="mobile-menu-btn" class="mr-3 text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h1 class="font-bold">Pizza Palace</h1>
+                    <p class="text-xs text-gray-500">Vendor Dashboard</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button class="relative p-2">
+                    <i class="fas fa-bell text-xl text-gray-700"></i>
+                    <span class="notification-badge">5</span>
+                </button>
+                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-gray-700"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Content -->
+        <div class="p-4">
+            <!-- Stats Overview (Mobile) -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <p class="text-gray-500 text-xs">Today's Orders</p>
+                    <p class="text-2xl font-bold mt-1">24</p>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <p class="text-gray-500 text-xs">Revenue</p>
+                    <p class="text-2xl font-bold mt-1">$1,247</p>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <p class="text-gray-500 text-xs">Pending</p>
+                    <p class="text-2xl font-bold mt-1">7</p>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <p class="text-gray-500 text-xs">Rating</p>
+                    <p class="text-2xl font-bold mt-1">4.7</p>
+                </div>
+            </div>
+            
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-gray-200 mb-6">
+                <button class="tab-btn flex-1 py-3 text-center font-medium text-gray-600 border-b-2 border-transparent tab-active" data-tab="dashboard">
+                    Dashboard
+                </button>
+                <button class="tab-btn flex-1 py-3 text-center font-medium text-gray-600 border-b-2 border-transparent" data-tab="orders">
+                    Orders
+                </button>
+                <button class="tab-btn flex-1 py-3 text-center font-medium text-gray-600 border-b-2 border-transparent" data-tab="menu">
+                    Menu
+                </button>
+            </div>
+            
+            <!-- Tab Content -->
+            <div id="tab-content" class="fade-in">
+                <!-- Dashboard Tab (Default) -->
+                <div id="dashboard-tab">
+                    <!-- Recent Orders (Mobile) -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="font-bold text-lg">Recent Orders</h2>
+                            <a href="#" class="text-blue-600 text-sm font-medium">View All</a>
+                        </div>
+                        <div class="space-y-3" id="mobile-orders-list">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions (Mobile) -->
+                    <div>
+                        <h2 class="font-bold text-lg mb-4">Quick Actions</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="flex items-center p-4 bg-white border border-gray-200 rounded-lg">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-plus text-blue-600"></i>
+                                </div>
+                                <span class="font-medium text-sm">Add Item</span>
+                            </button>
+                            <button class="flex items-center p-4 bg-white border border-gray-200 rounded-lg">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-edit text-green-600"></i>
+                                </div>
+                                <span class="font-medium text-sm">Update Hours</span>
+                            </button>
+                            <button class="flex items-center p-4 bg-white border border-gray-200 rounded-lg">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-line text-purple-600"></i>
+                                </div>
+                                <span class="font-medium text-sm">Analytics</span>
+                            </button>
+                            <button class="flex items-center p-4 bg-white border border-gray-200 rounded-lg">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-headset text-red-600"></i>
+                                </div>
+                                <span class="font-medium text-sm">Support</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orders Tab -->
+                <div id="orders-tab" class="hidden">
+                    <!-- Orders Filter -->
+                    <div class="flex space-x-2 mb-4 overflow-x-auto pb-2">
+                        <button class="filter-btn px-4 py-2 bg-gray-800 text-white rounded-full text-sm font-medium whitespace-nowrap" data-filter="all">
+                            All Orders
+                        </button>
+                        <button class="filter-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-filter="pending">
+                            Pending
+                        </button>
+                        <button class="filter-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-filter="preparing">
+                            Preparing
+                        </button>
+                        <button class="filter-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-filter="ready">
+                            Ready
+                        </button>
+                    </div>
+                    
+                    <!-- Orders List -->
+                    <div id="mobile-orders-list-full" class="space-y-4">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+                
+                <!-- Menu Tab -->
+                <div id="menu-tab" class="hidden">
+                    <!-- Menu Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-bold text-lg">Menu Items</h2>
+                        <button class="bg-black text-white px-4 py-2 rounded-lg font-medium flex items-center">
+                            <i class="fas fa-plus mr-2"></i> Add Item
+                        </button>
+                    </div>
+                    
+                    <!-- Menu Categories -->
+                    <div class="mb-6">
+                        <div class="flex space-x-2 overflow-x-auto pb-2">
+                            <button class="category-btn px-4 py-2 bg-gray-800 text-white rounded-full text-sm font-medium whitespace-nowrap" data-category="all">
+                                All Items
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-category="pizzas">
+                                Pizzas
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-category="sides">
+                                Sides
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap" data-category="drinks">
+                                Drinks
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Menu Items List -->
+                    <div id="menu-items-list" class="space-y-4">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Menu Sidebar -->
+    <div class="mobile-backdrop fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden" id="mobile-backdrop"></div>
+    <div class="mobile-menu fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-xl lg:hidden" id="mobile-menu">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-store text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-xl">VendorDash</h1>
+                        <p class="text-xs text-gray-500">Restaurant Panel</p>
+                    </div>
+                </div>
+                <button id="close-mobile-menu" class="text-gray-500">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <nav class="space-y-1">
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-700 bg-gray-100 rounded-lg">
+                    <i class="fas fa-tachometer-alt w-6 mr-3"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-clipboard-list w-6 mr-3"></i>
+                    <span>Orders</span>
+                    <span class="ml-auto notification-badge">3</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-utensils w-6 mr-3"></i>
+                    <span>Menu</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-chart-bar w-6 mr-3"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-clock w-6 mr-3"></i>
+                    <span>Business Hours</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-cog w-6 mr-3"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="mobile-nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                    <i class="fas fa-sign-out-alt w-6 mr-3"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+            
+            <!-- Restaurant Info -->
+            <div class="mt-12 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-pizza-slice text-gray-600"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="font-bold">Pizza Palace</h3>
+                        <p class="text-xs text-gray-500">Online</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-600">Today's Revenue</p>
+                    <p class="font-bold text-lg">$1,247.50</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Demo Mode Switcher -->
+    <div class="fixed bottom-4 right-4 z-30">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-4">
+            <h3 class="font-bold mb-2">Demo Mode</h3>
+            <p class="text-sm text-gray-600 mb-3">Switch between views</p>
+            <div class="flex space-x-2">
+                <button id="show-desktop" class="bg-black text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    Desktop
+                </button>
+                <button id="show-mobile" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg text-sm font-medium">
+                    Mobile
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendor Login Screen (Hidden by default) -->
+    <div id="vendor-login-screen" class="hidden fixed inset-0 bg-gray-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-black rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-store text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold">Vendor Login</h1>
+                <p class="text-gray-600 mt-2">Access your restaurant dashboard</p>
+            </div>
+            
+            <form id="vendor-login-form">
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Email Address</label>
+                    <input type="email" placeholder="vendor@restaurant.com" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" placeholder="••••••••" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black">
+                </div>
+                
+                <button type="submit" class="w-full bg-black text-white py-4 rounded-lg font-semibold mb-6 hover:bg-gray-800 transition-colors">
+                    Login to Dashboard
+                </button>
+                
+                <div class="text-center">
+                    <p class="text-gray-600 text-sm">Need help? <a href="#" class="text-black font-medium">Contact Admin</a></p>
+                </div>
+            </form>
+            
+            <button id="skip-login-demo" class="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium mt-4 hover:bg-gray-50">
+                Skip to Demo (For Testing)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Vendor App State Management
+        const vendorState = {
+            currentView: 'dashboard', // dashboard, orders, menu, etc.
+            isLoggedIn: false,
+            restaurant: {
+                id: 1,
+                name: "Pizza Palace",
+                status: "online",
+                revenueToday: 1247.50,
+                rating: 4.7
+            },
+            orders: [],
+            menuItems: [],
+            notifications: [],
+            stats: {
+                todayOrders: 24,
+                revenue: 1247,
+                pendingOrders: 7,
+                avgRating: 4.7
+            }
+        };
+
+        // Initialize vendor dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if vendor is logged in (for demo, we'll show login screen first)
+            showVendorLogin();
+            
+            // Initialize mock data
+            initVendorData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Initialize charts
+            initCharts();
+        });
+
+        // Show vendor login screen
+        function showVendorLogin() {
+            document.getElementById('vendor-login-screen').classList.remove('hidden');
+        }
+
+        // Hide vendor login screen
+        function hideVendorLogin() {
+            document.getElementById('vendor-login-screen').classList.add('hidden');
+            vendorState.isLoggedIn = true;
+        }
+
+        // Initialize vendor data
+        function initVendorData() {
+            // Mock orders data
+            vendorState.orders = [
+                {
+                    id: 1001,
+                    customerName: "John Doe",
+                    items: ["Margherita Pizza", "Garlic Bread", "Coke"],
+                    total: 28.97,
+                    status: "pending",
+                    time: "12:30 PM",
+                    address: "123 Main St, Apt 4B"
+                },
+                {
+                    id: 1002,
+                    customerName: "Jane Smith",
+                    items: ["Pepperoni Pizza", "Caesar Salad"],
+                    total: 24.98,
+                    status: "accepted",
+                    time: "12:15 PM",
+                    address: "456 Oak Ave"
+                },
+                {
+                    id: 1003,
+                    customerName: "Robert Johnson",
+                    items: ["Veggie Pizza", "Garlic Knots"],
+                    total: 32.50,
+                    status: "preparing",
+                    time: "11:45 AM",
+                    address: "789 Pine Rd"
+                },
+                {
+                    id: 1004,
+                    customerName: "Sarah Williams",
+                    items: ["BBQ Chicken Pizza", "Wings", "2x Coke"],
+                    total: 41.75,
+                    status: "ready",
+                    time: "11:20 AM",
+                    address: "321 Elm St"
+                },
+                {
+                    id: 1005,
+                    customerName: "Michael Brown",
+                    items: ["Meat Lovers Pizza", "Garlic Bread"],
+                    total: 36.25,
+                    status: "delivered",
+                    time: "10:45 AM",
+                    address: "654 Maple Dr"
+                },
+                {
+                    id: 1006,
+                    customerName: "Emily Davis",
+                    items: ["Hawaiian Pizza", "Salad"],
+                    total: 29.99,
+                    status: "pending",
+                    time: "1:15 PM",
+                    address: "987 Cedar Ln"
+                }
+            ];
+
+            // Mock menu items
+            vendorState.menuItems = [
+                {
+                    id: 1,
+                    name: "Margherita Pizza",
+                    category: "pizzas",
+                    description: "Classic tomato and mozzarella",
+                    price: 12.99,
+                    available: true,
+                    popular: true
+                },
+                {
+                    id: 2,
+                    name: "Pepperoni Pizza",
+                    category: "pizzas",
+                    description: "Spicy pepperoni and cheese",
+                    price: 14.99,
+                    available: true,
+                    popular: true
+                },
+                {
+                    id: 3,
+                    name: "Veggie Pizza",
+                    category: "pizzas",
+                    description: "Bell peppers, mushrooms, onions",
+                    price: 13.99,
+                    available: true,
+                    popular: false
+                },
+                {
+                    id: 4,
+                    name: "Garlic Bread",
+                    category: "sides",
+                    description: "Freshly baked with garlic butter",
+                    price: 5.99,
+                    available: true,
+                    popular: true
+                },
+                {
+                    id: 5,
+                    name: "Caesar Salad",
+                    category: "sides",
+                    description: "Romaine, croutons, parmesan",
+                    price: 8.99,
+                    available: true,
+                    popular: false
+                },
+                {
+                    id: 6,
+                    name: "Coke",
+                    category: "drinks",
+                    description: "500ml bottle",
+                    price: 2.99,
+                    available: true,
+                    popular: true
+                }
+            ];
+
+            // Mock notifications
+            vendorState.notifications = [
+                { id: 1, title: "New Order", message: "Order #1006 received", time: "5 min ago", read: false },
+                { id: 2, title: "Order Ready", message: "Order #1004 is ready for pickup", time: "15 min ago", read: false },
+                { id: 3, title: "Review Received", message: "New 5-star review from Sarah", time: "1 hour ago", read: true },
+                { id: 4, title: "Weekly Report", message: "Your weekly sales report is ready", time: "2 hours ago", read: true },
+                { id: 5, title: "Payment Processed", message: "Payment of $1,247.50 processed", time: "3 hours ago", read: true }
+            ];
+
+            // Render initial data
+            renderRecentOrders();
+            renderMobileOrders();
+            renderMenuItems();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Vendor login
+            document.getElementById('vendor-login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                hideVendorLogin();
+            });
+
+            document.getElementById('skip-login-demo').addEventListener('click', function() {
+                hideVendorLogin();
+            });
+
+            // Desktop sidebar toggle
+            document.getElementById('toggle-sidebar').addEventListener('click', function() {
+                const sidebar = document.querySelector('.sidebar');
+                const mainContent = document.querySelector('.main-content');
+                const icon = this.querySelector('i');
+                
+                sidebar.classList.toggle('sidebar-collapsed');
+                
+                if (sidebar.classList.contains('sidebar-collapsed')) {
+                    mainContent.classList.add('ml-0');
+                    mainContent.classList.remove('ml-64');
+                    icon.classList.remove('fa-chevron-left');
+                    icon.classList.add('fa-chevron-right');
+                } else {
+                    mainContent.classList.remove('ml-0');
+                    mainContent.classList.add('ml-64');
+                    icon.classList.remove('fa-chevron-right');
+                    icon.classList.add('fa-chevron-left');
+                }
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+                document.getElementById('mobile-menu').classList.add('open');
+                document.getElementById('mobile-backdrop').classList.add('open');
+            });
+
+            document.getElementById('close-mobile-menu').addEventListener('click', function() {
+                document.getElementById('mobile-menu').classList.remove('open');
+                document.getElementById('mobile-backdrop').classList.remove('open');
+            });
+
+            document.getElementById('mobile-backdrop').addEventListener('click', function() {
+                document.getElementById('mobile-menu').classList.remove('open');
+                this.classList.remove('open');
+            });
+
+            // Mobile tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('tab-active');
+                        b.classList.add('text-gray-600');
+                    });
+                    this.classList.add('tab-active');
+                    this.classList.remove('text-gray-600');
+                    
+                    // Show selected tab content
+                    document.querySelectorAll('[id$="-tab"]').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`${tab}-tab`).classList.remove('hidden');
+                    
+                    // Add fade animation
+                    const tabContent = document.getElementById('tab-content');
+                    tabContent.classList.add('fade-in');
+                    setTimeout(() => tabContent.classList.remove('fade-in'), 300);
+                });
+            });
+
+            // Mobile order filter
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // Update active filter
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-gray-800', 'text-white');
+                        b.classList.add('bg-gray-100', 'text-gray-800');
+                    });
+                    this.classList.remove('bg-gray-100', 'text-gray-800');
+                    this.classList.add('bg-gray-800', 'text-white');
+                    
+                    // Filter orders
+                    filterOrders(filter);
+                });
+            });
+
+            // Mobile menu category filter
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Update active category
+                    document.querySelectorAll('.category-btn').forEach(b => {
+                        b.classList.remove('bg-gray-800', 'text-white');
+                        b.classList.add('bg-gray-100', 'text-gray-800');
+                    });
+                    this.classList.remove('bg-gray-100', 'text-gray-800');
+                    this.classList.add('bg-gray-800', 'text-white');
+                    
+                    // Filter menu items
+                    filterMenuItems(category);
+                });
+            });
+
+            // Demo mode switcher
+            document.getElementById('show-desktop').addEventListener('click', function() {
+                document.querySelector('.lg\\:hidden').classList.add('hidden');
+                document.querySelector('.hidden.lg\\:flex').classList.remove('hidden');
+                
+                // Update button states
+                this.classList.remove('bg-gray-200', 'text-gray-800');
+                this.classList.add('bg-black', 'text-white');
+                document.getElementById('show-mobile').classList.remove('bg-black', 'text-white');
+                document.getElementById('show-mobile').classList.add('bg-gray-200', 'text-gray-800');
+            });
+
+            document.getElementById('show-mobile').addEventListener('click', function() {
+                document.querySelector('.hidden.lg\\:flex').classList.add('hidden');
+                document.querySelector('.lg\\:hidden').classList.remove('hidden');
+                
+                // Update button states
+                this.classList.remove('bg-gray-200', 'text-gray-800');
+                this.classList.add('bg-black', 'text-white');
+                document.getElementById('show-desktop').classList.remove('bg-black', 'text-white');
+                document.getElementById('show-desktop').classList.add('bg-gray-200', 'text-gray-800');
+            });
+
+            // Quick action buttons
+            document.querySelectorAll('.quick-action-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.querySelector('span').textContent;
+                    showNotification(`Opening ${action}...`, 'info');
+                });
+            });
+
+            // Mobile navigation
+            document.querySelectorAll('.mobile-nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const itemText = this.querySelector('span').textContent;
+                    
+                    // Close mobile menu
+                    document.getElementById('mobile-menu').classList.remove('open');
+                    document.getElementById('mobile-backdrop').classList.remove('open');
+                    
+                    // Show notification
+                    showNotification(`Navigating to ${itemText}...`, 'info');
+                });
+            });
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Revenue chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: [850, 920, 1020, 1150, 1247, 1350, 1420],
+                        borderColor: '#000',
+                        backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render recent orders for desktop
+        function renderRecentOrders() {
+            const container = document.getElementById('recent-orders-list');
+            if (!container) return;
+            
+            // Get recent orders (first 3)
+            const recentOrders = vendorState.orders.slice(0, 3);
+            
+            container.innerHTML = recentOrders.map(order => {
+                return `
+                    <div class="order-card flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                        <div>
+                            <div class="flex items-center mb-2">
+                                <span class="font-bold">Order #${order.id}</span>
+                                <span class="status-badge ml-3 ${getStatusClass(order.status)}">${order.status}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm">${order.customerName} • ${order.time}</p>
+                            <p class="text-gray-500 text-xs mt-1">${order.items.slice(0, 2).join(', ')}${order.items.length > 2 ? '...' : ''}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold">$${order.total.toFixed(2)}</p>
+                            <div class="mt-2">
+                                ${order.status === 'pending' ? 
+                                    `<button class="accept-order-btn text-xs bg-black text-white px-3 py-1 rounded" data-order-id="${order.id}">Accept</button>` : 
+                                    order.status === 'accepted' ? 
+                                    `<button class="prep-order-btn text-xs bg-blue-600 text-white px-3 py-1 rounded" data-order-id="${order.id}">Start Prep</button>` :
+                                    order.status === 'preparing' ?
+                                    `<button class="ready-order-btn text-xs bg-purple-600 text-white px-3 py-1 rounded" data-order-id="${order.id}">Mark Ready</button>` :
+                                    `<span class="text-xs text-gray-500">${order.status}</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners to order action buttons
+            addOrderActionListeners();
+        }
+
+        // Render mobile orders
+        function renderMobileOrders() {
+            const container = document.getElementById('mobile-orders-list');
+            const fullContainer = document.getElementById('mobile-orders-list-full');
+            
+            if (!container && !fullContainer) return;
+            
+            // Get first 2 orders for dashboard tab
+            if (container) {
+                const dashboardOrders = vendorState.orders.slice(0, 2);
+                container.innerHTML = dashboardOrders.map(order => {
+                    return `
+                        <div class="bg-white border border-gray-200 rounded-lg p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <span class="font-bold">#${order.id}</span>
+                                    <span class="status-badge ml-2 ${getStatusClass(order.status)}">${order.status}</span>
+                                </div>
+                                <span class="font-bold">$${order.total.toFixed(2)}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-2">${order.customerName}</p>
+                            <p class="text-gray-500 text-xs">${order.items.slice(0, 2).join(', ')}</p>
+                            <div class="mt-3 pt-3 border-t border-gray-100">
+                                ${getOrderActionButton(order)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Get all orders for orders tab
+            if (fullContainer) {
+                fullContainer.innerHTML = vendorState.orders.map(order => {
+                    return `
+                        <div class="bg-white border border-gray-200 rounded-lg p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <span class="font-bold">Order #${order.id}</span>
+                                    <span class="status-badge ml-2 ${getStatusClass(order.status)}">${order.status}</span>
+                                </div>
+                                <span class="font-bold">$${order.total.toFixed(2)}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-1">${order.customerName}</p>
+                            <p class="text-gray-500 text-xs mb-2">${order.time} • ${order.address}</p>
+                            <p class="text-gray-500 text-sm">${order.items.join(', ')}</p>
+                            <div class="mt-3 pt-3 border-t border-gray-100 flex space-x-2">
+                                ${getOrderActionButton(order)}
+                                <button class="view-order-btn text-xs border border-gray-300 text-gray-700 px-3 py-1 rounded flex-1" data-order-id="${order.id}">
+                                    Details
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Add event listeners
+            addOrderActionListeners();
+            addMobileOrderListeners();
+        }
+
+        // Render menu items
+        function renderMenuItems() {
+            const container = document.getElementById('menu-items-list');
+            if (!container) return;
+            
+            container.innerHTML = vendorState.menuItems.map(item => {
+                return `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-grow">
+                                <div class="flex items-center mb-1">
+                                    <h3 class="font-bold">${item.name}</h3>
+                                    ${item.popular ? 
+                                        `<span class="ml-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">Popular</span>` : ''}
+                                    ${!item.available ? 
+                                        `<span class="ml-2 bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Out of Stock</span>` : ''}
+                                </div>
+                                <p class="text-gray-600 text-sm mb-2">${item.description}</p>
+                                <div class="flex items-center">
+                                    <span class="font-bold text-lg">$${item.price.toFixed(2)}</span>
+                                    <span class="ml-4 text-gray-500 text-sm">${item.category}</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex space-x-2">
+                                <button class="edit-menu-item w-8 h-8 border border-gray-300 rounded flex items-center justify-center" data-item-id="${item.id}">
+                                    <i class="fas fa-edit text-gray-600"></i>
+                                </button>
+                                <button class="toggle-availability w-8 h-8 ${item.available ? 'bg-green-100' : 'bg-gray-100'} rounded flex items-center justify-center" data-item-id="${item.id}">
+                                    <i class="fas ${item.available ? 'fa-check text-green-600' : 'fa-times text-gray-600'}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners to menu item buttons
+            addMenuItemListeners();
+        }
+
+        // Get order action button based on status
+        function getOrderActionButton(order) {
+            switch(order.status) {
+                case 'pending':
+                    return `<button class="accept-order-btn text-xs bg-black text-white px-4 py-2 rounded w-full" data-order-id="${order.id}">Accept Order</button>`;
+                case 'accepted':
+                    return `<button class="prep-order-btn text-xs bg-blue-600 text-white px-4 py-2 rounded w-full" data-order-id="${order.id}">Start Preparation</button>`;
+                case 'preparing':
+                    return `<button class="ready-order-btn text-xs bg-purple-600 text-white px-4 py-2 rounded w-full" data-order-id="${order.id}">Mark as Ready</button>`;
+                case 'ready':
+                    return `<button class="complete-order-btn text-xs bg-green-600 text-white px-4 py-2 rounded w-full" data-order-id="${order.id}">Complete Order</button>`;
+                default:
+                    return `<span class="text-xs text-gray-500 px-4 py-2">${order.status}</span>`;
+            }
+        }
+
+        // Get CSS class for order status
+        function getStatusClass(status) {
+            switch(status) {
+                case 'pending': return 'status-pending';
+                case 'accepted': return 'status-accepted';
+                case 'preparing': return 'status-preparing';
+                case 'ready': return 'status-ready';
+                case 'delivered': return 'status-delivered';
+                case 'cancelled': return 'status-cancelled';
+                default: return 'status-pending';
+            }
+        }
+
+        // Add event listeners to order action buttons
+        function addOrderActionListeners() {
+            // Accept order buttons
+            document.querySelectorAll('.accept-order-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    updateOrderStatus(orderId, 'accepted');
+                    showNotification(`Order #${orderId} accepted`, 'success');
+                });
+            });
+            
+            // Start preparation buttons
+            document.querySelectorAll('.prep-order-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    updateOrderStatus(orderId, 'preparing');
+                    showNotification(`Started preparing order #${orderId}`, 'info');
+                });
+            });
+            
+            // Mark as ready buttons
+            document.querySelectorAll('.ready-order-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    updateOrderStatus(orderId, 'ready');
+                    showNotification(`Order #${orderId} is ready for pickup`, 'success');
+                });
+            });
+            
+            // Complete order buttons
+            document.querySelectorAll('.complete-order-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    updateOrderStatus(orderId, 'delivered');
+                    showNotification(`Order #${orderId} marked as delivered`, 'success');
+                });
+            });
+        }
+
+        // Add event listeners to mobile order buttons
+        function addMobileOrderListeners() {
+            // View order details buttons
+            document.querySelectorAll('.view-order-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    const order = vendorState.orders.find(o => o.id === orderId);
+                    
+                    if (order) {
+                        showOrderDetailsModal(order);
+                    }
+                });
+            });
+        }
+
+        // Add event listeners to menu item buttons
+        function addMenuItemListeners() {
+            // Edit menu item buttons
+            document.querySelectorAll('.edit-menu-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    showNotification(`Editing menu item #${itemId}`, 'info');
+                });
+            });
+            
+            // Toggle availability buttons
+            document.querySelectorAll('.toggle-availability').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-item-id'));
+                    const item = vendorState.menuItems.find(m => m.id === itemId);
+                    
+                    if (item) {
+                        item.available = !item.available;
+                        renderMenuItems();
+                        showNotification(`${item.name} ${item.available ? 'is now available' : 'is out of stock'}`, 'info');
+                    }
+                });
+            });
+        }
+
+        // Update order status
+        function updateOrderStatus(orderId, newStatus) {
+            const order = vendorState.orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                
+                // Update stats if order is delivered
+                if (newStatus === 'delivered') {
+                    vendorState.stats.pendingOrders = Math.max(0, vendorState.stats.pendingOrders - 1);
+                }
+                
+                // Re-render orders
+                renderRecentOrders();
+                renderMobileOrders();
+            }
+        }
+
+        // Filter orders by status
+        function filterOrders(filter) {
+            const container = document.getElementById('mobile-orders-list-full');
+            if (!container) return;
+            
+            let filteredOrders;
+            if (filter === 'all') {
+                filteredOrders = vendorState.orders;
+            } else {
+                filteredOrders = vendorState.orders.filter(order => order.status === filter);
+            }
+            
+            container.innerHTML = filteredOrders.map(order => {
+                return `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="font-bold">Order #${order.id}</span>
+                                <span class="status-badge ml-2 ${getStatusClass(order.status)}">${order.status}</span>
+                            </div>
+                            <span class="font-bold">$${order.total.toFixed(2)}</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-1">${order.customerName}</p>
+                        <p class="text-gray-500 text-xs mb-2">${order.time} • ${order.address}</p>
+                        <p class="text-gray-500 text-sm">${order.items.join(', ')}</p>
+                        <div class="mt-3 pt-3 border-t border-gray-100 flex space-x-2">
+                            ${getOrderActionButton(order)}
+                            <button class="view-order-btn text-xs border border-gray-300 text-gray-700 px-3 py-1 rounded flex-1" data-order-id="${order.id}">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Re-add event listeners
+            addOrderActionListeners();
+            addMobileOrderListeners();
+        }
+
+        // Filter menu items by category
+        function filterMenuItems(category) {
+            const container = document.getElementById('menu-items-list');
+            if (!container) return;
+            
+            let filteredItems;
+            if (category === 'all') {
+                filteredItems = vendorState.menuItems;
+            } else {
+                filteredItems = vendorState.menuItems.filter(item => item.category === category);
+            }
+            
+            container.innerHTML = filteredItems.map(item => {
+                return `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-grow">
+                                <div class="flex items-center mb-1">
+                                    <h3 class="font-bold">${item.name}</h3>
+                                    ${item.popular ? 
+                                        `<span class="ml-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">Popular</span>` : ''}
+                                    ${!item.available ? 
+                                        `<span class="ml-2 bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Out of Stock</span>` : ''}
+                                </div>
+                                <p class="text-gray-600 text-sm mb-2">${item.description}</p>
+                                <div class="flex items-center">
+                                    <span class="font-bold text-lg">$${item.price.toFixed(2)}</span>
+                                    <span class="ml-4 text-gray-500 text-sm">${item.category}</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex space-x-2">
+                                <button class="edit-menu-item w-8 h-8 border border-gray-300 rounded flex items-center justify-center" data-item-id="${item.id}">
+                                    <i class="fas fa-edit text-gray-600"></i>
+                                </button>
+                                <button class="toggle-availability w-8 h-8 ${item.available ? 'bg-green-100' : 'bg-gray-100'} rounded flex items-center justify-center" data-item-id="${item.id}">
+                                    <i class="fas ${item.available ? 'fa-check text-green-600' : 'fa-times text-gray-600'}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Re-add event listeners
+            addMenuItemListeners();
+        }
+
+        // Show order details modal
+        function showOrderDetailsModal(order) {
+            // Create modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">Order #${order.id}</h2>
+                            <button class="close-modal text-gray-500">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <!-- Customer Info -->
+                            <div>
+                                <h3 class="font-bold mb-2">Customer Information</h3>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <p class="font-medium">${order.customerName}</p>
+                                    <p class="text-gray-600 text-sm mt-1">${order.address}</p>
+                                    <p class="text-gray-500 text-xs mt-2">Order placed at ${order.time}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Items -->
+                            <div>
+                                <h3 class="font-bold mb-2">Order Items</h3>
+                                <div class="space-y-3">
+                                    ${order.items.map(item => `
+                                        <div class="flex justify-between items-center">
+                                            <span>${item}</span>
+                                            <span class="font-medium">$${getItemPrice(item)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="mt-4 pt-4 border-t">
+                                    <div class="flex justify-between font-bold">
+                                        <span>Total</span>
+                                        <span>$${order.total.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Status -->
+                            <div>
+                                <h3 class="font-bold mb-2">Order Status</h3>
+                                <div class="flex items-center">
+                                    <span class="status-badge ${getStatusClass(order.status)} mr-3">${order.status}</span>
+                                    <div class="flex space-x-2">
+                                        ${order.status === 'pending' ? 
+                                            `<button class="accept-order-modal-btn text-xs bg-black text-white px-4 py-2 rounded" data-order-id="${order.id}">Accept Order</button>` : 
+                                            order.status === 'accepted' ? 
+                                            `<button class="prep-order-modal-btn text-xs bg-blue-600 text-white px-4 py-2 rounded" data-order-id="${order.id}">Start Prep</button>` :
+                                            order.status === 'preparing' ?
+                                            `<button class="ready-order-modal-btn text-xs bg-purple-600 text-white px-4 py-2 rounded" data-order-id="${order.id}">Mark Ready</button>` :
+                                            order.status === 'ready' ?
+                                            `<button class="complete-order-modal-btn text-xs bg-green-600 text-white px-4 py-2 rounded" data-order-id="${order.id}">Complete</button>` :
+                                            ''
+                                        }
+                                        ${order.status !== 'cancelled' && order.status !== 'delivered' ?
+                                            `<button class="cancel-order-modal-btn text-xs bg-red-100 text-red-700 px-4 py-2 rounded" data-order-id="${order.id}">Cancel</button>` : ''
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Notes -->
+                            <div>
+                                <h3 class="font-bold mb-2">Customer Notes</h3>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <p class="text-gray-600 text-sm">"Please include extra napkins"</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-6 border-t">
+                            <button class="close-modal-btn w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add to DOM
+            document.body.appendChild(modal);
+            
+            // Add event listeners
+            modal.querySelector('.close-modal').addEventListener('click', () => modal.remove());
+            modal.querySelector('.close-modal-btn').addEventListener('click', () => modal.remove());
+            
+            // Add order action listeners
+            const acceptBtn = modal.querySelector('.accept-order-modal-btn');
+            const prepBtn = modal.querySelector('.prep-order-modal-btn');
+            const readyBtn = modal.querySelector('.ready-order-modal-btn');
+            const completeBtn = modal.querySelector('.complete-order-modal-btn');
+            const cancelBtn = modal.querySelector('.cancel-order-modal-btn');
+            
+            if (acceptBtn) {
+                acceptBtn.addEventListener('click', function() {
+                    updateOrderStatus(order.id, 'accepted');
+                    showNotification(`Order #${order.id} accepted`, 'success');
+                    modal.remove();
+                });
+            }
+            
+            if (prepBtn) {
+                prepBtn.addEventListener('click', function() {
+                    updateOrderStatus(order.id, 'preparing');
+                    showNotification(`Started preparing order #${order.id}`, 'info');
+                    modal.remove();
+                });
+            }
+            
+            if (readyBtn) {
+                readyBtn.addEventListener('click', function() {
+                    updateOrderStatus(order.id, 'ready');
+                    showNotification(`Order #${order.id} is ready for pickup`, 'success');
+                    modal.remove();
+                });
+            }
+            
+            if (completeBtn) {
+                completeBtn.addEventListener('click', function() {
+                    updateOrderStatus(order.id, 'delivered');
+                    showNotification(`Order #${order.id} marked as delivered`, 'success');
+                    modal.remove();
+                });
+            }
+            
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function() {
+                    if (confirm(`Are you sure you want to cancel order #${order.id}?`)) {
+                        updateOrderStatus(order.id, 'cancelled');
+                        showNotification(`Order #${order.id} cancelled`, 'info');
+                        modal.remove();
+                    }
+                });
+            }
+        }
+
+        // Get item price (mock function)
+        function getItemPrice(itemName) {
+            const item = vendorState.menuItems.find(m => m.name === itemName);
+            return item ? item.price.toFixed(2) : '0.00';
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-transform duration-300 ${type === 'success' ? 'bg-green-100 text-green-800' : type === 'error' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`;
+            notification.textContent = message;
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

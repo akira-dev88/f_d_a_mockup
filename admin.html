@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Food Delivery Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles */
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-collapsed {
+            width: 70px;
+        }
+        
+        .sidebar-collapsed .sidebar-text {
+            display: none;
+        }
+        
+        .sidebar-collapsed .logo-text {
+            display: none;
+        }
+        
+        .main-content {
+            transition: all 0.3s ease;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending { background-color: #fef3c7; color: #92400e; }
+        .status-assigned { background-color: #dbeafe; color: #1e40af; }
+        .status-picked { background-color: #e0e7ff; color: #3730a3; }
+        .status-delivered { background-color: #d1fae5; color: #065f46; }
+        .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+        .status-verified { background-color: #d1fae5; color: #065f46; }
+        .status-pending-approval { background-color: #fef3c7; color: #92400e; }
+        .status-rejected { background-color: #fee2e2; color: #991b1b; }
+        .status-active { background-color: #d1fae5; color: #065f46; }
+        .status-inactive { background-color: #f3f4f6; color: #374151; }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-item.active {
+            background-color: #f3f4f6;
+            color: #111827;
+            font-weight: 600;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background-color: #f9fafb;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 0.75rem;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* Map placeholder */
+        .map-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e5e7eb;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #10b981;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+        
+        /* Pagination */
+        .pagination-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .pagination-item.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- STICKY NAV BAR - Add this right after the opening <body> tag -->
+<div class="sticky top-0 z-50 w-full bg-gray-800 text-white p-3 shadow-lg">
+    <div class="container mx-auto flex flex-wrap justify-center gap-4">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-home mr-2"></i>Main App
+        </a>
+        <a href="admin.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-cog mr-2"></i>Admin
+        </a>
+        <a href="delivery.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-motorcycle mr-2"></i>Delivery
+        </a>
+        <a href="vendor.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-store mr-2"></i>Vendors
+        </a>
+    </div>
+</div>
+    <!-- Desktop/Laptop View -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar bg-white border-r border-gray-200 min-h-screen w-64 flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-crown text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="logo-text font-bold text-xl">AdminHub</h1>
+                            <p class="text-xs text-gray-500">Food Delivery</p>
+                        </div>
+                    </div>
+                    <button id="toggle-sidebar" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="space-y-1 mb-8">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Core Operations</h3>
+                    
+                    <a href="#" data-page="dashboard" class="nav-item flex items-center px-4 py-3 text-gray-700 bg-gray-100 rounded-lg active">
+                        <i class="fas fa-tachometer-alt w-6 mr-3"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                    
+                    <a href="#" data-page="orders-list" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-clipboard-list w-6 mr-3"></i>
+                        <span class="sidebar-text">Orders List</span>
+                        <span class="ml-auto notification-badge">8</span>
+                    </a>
+                    
+                    <a href="#" data-page="order-detail" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-file-alt w-6 mr-3"></i>
+                        <span class="sidebar-text">Order Detail</span>
+                    </a>
+                    
+                    <a href="#" data-page="assign-delivery" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-user-check w-6 mr-3"></i>
+                        <span class="sidebar-text">Assign Delivery</span>
+                    </a>
+                    
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">User Management</h3>
+                    
+                    <a href="#" data-page="customers-list" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-users w-6 mr-3"></i>
+                        <span class="sidebar-text">Customers</span>
+                    </a>
+                    
+                    <a href="#" data-page="vendors-list" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-store w-6 mr-3"></i>
+                        <span class="sidebar-text">Vendors</span>
+                    </a>
+                    
+                    <a href="#" data-page="vendor-approval" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-user-clock w-6 mr-3"></i>
+                        <span class="sidebar-text">Vendor Approval</span>
+                        <span class="ml-auto notification-badge">3</span>
+                    </a>
+                    
+                    <a href="#" data-page="delivery-partners" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-shipping-fast w-6 mr-3"></i>
+                        <span class="sidebar-text">Delivery Partners</span>
+                    </a>
+                    
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Finance & Config</h3>
+                    
+                    <a href="#" data-page="payments" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-credit-card w-6 mr-3"></i>
+                        <span class="sidebar-text">Payments</span>
+                    </a>
+                    
+                    <a href="#" data-page="refunds" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-undo-alt w-6 mr-3"></i>
+                        <span class="sidebar-text">Refunds</span>
+                    </a>
+                    
+                    <a href="#" data-page="pricing-config" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-tags w-6 mr-3"></i>
+                        <span class="sidebar-text">Pricing Config</span>
+                    </a>
+                    
+                    <a href="#" data-page="commissions" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-percentage w-6 mr-3"></i>
+                        <span class="sidebar-text">Commissions</span>
+                    </a>
+                    
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Reports & Settings</h3>
+                    
+                    <a href="#" data-page="reports" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-chart-bar w-6 mr-3"></i>
+                        <span class="sidebar-text">Reports</span>
+                    </a>
+                    
+                    <a href="#" data-page="service-areas" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-map-marked-alt w-6 mr-3"></i>
+                        <span class="sidebar-text">Service Areas</span>
+                    </a>
+                    
+                    <a href="#" data-page="admin-settings" class="nav-item flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-cog w-6 mr-3"></i>
+                        <span class="sidebar-text">Admin Settings</span>
+                    </a>
+                </nav>
+                
+                <!-- System Status -->
+                <div class="mt-12 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center mb-3">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm font-medium">System Online</span>
+                    </div>
+                    <p class="text-xs text-gray-500">Last updated: Today 14:30</p>
+                    <div class="mt-3 pt-3 border-t border-gray-200">
+                        <p class="text-sm text-gray-600">Active Users</p>
+                        <p class="font-bold text-lg">1,247</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content flex-1 overflow-y-auto">
+            <!-- Top Bar -->
+            <div class="bg-white border-b border-gray-200 px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 id="page-title" class="text-2xl font-bold">Admin Dashboard</h1>
+                        <p id="page-subtitle" class="text-gray-600">Live orders and platform overview</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button id="notifications-btn" class="relative p-2 text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-bell text-xl"></i>
+                                <span class="notification-badge">12</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <button id="user-menu-btn" class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user-shield text-blue-600"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-medium">Admin User</p>
+                                    <p class="text-xs text-gray-500">Super Administrator</p>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-500"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Page Content Container -->
+            <div id="page-content-container" class="p-8">
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page-content active">
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Live Orders</p>
+                                    <p class="text-3xl font-bold mt-2">42</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-shipping-fast text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-green-600 text-sm mt-4">
+                                <i class="fas fa-arrow-up mr-1"></i> 15% from yesterday
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Today's Revenue</p>
+                                    <p class="text-3xl font-bold mt-2">$8,247</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-green-600 text-sm mt-4">
+                                <i class="fas fa-arrow-up mr-1"></i> 22% from yesterday
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Active Vendors</p>
+                                    <p class="text-3xl font-bold mt-2">127</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-store text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-green-600 text-sm mt-4">
+                                <i class="fas fa-arrow-up mr-1"></i> 3 new this week
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Delivery Partners</p>
+                                    <p class="text-3xl font-bold mt-2">89</p>
+                                </div>
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-motorcycle text-orange-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-red-600 text-sm mt-4">
+                                <i class="fas fa-arrow-down mr-1"></i> 2 offline today
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Live Orders Map & Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <!-- Live Orders Map -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold">Live Orders Map</h2>
+                                <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                                    <i class="fas fa-expand mr-1"></i> Full Screen
+                                </button>
+                            </div>
+                            <div class="map-placeholder rounded-xl h-80 flex items-center justify-center">
+                                <div class="text-center text-white">
+                                    <i class="fas fa-map-marked-alt text-4xl mb-2"></i>
+                                    <p>Live Orders Tracking</p>
+                                    <p class="text-sm opacity-90">42 active deliveries showing</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 grid grid-cols-3 gap-4">
+                                <div class="text-center">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full mx-auto mb-2"></div>
+                                    <p class="text-xs text-gray-600">Pending Pickup</p>
+                                    <p class="font-bold">18</p>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full mx-auto mb-2"></div>
+                                    <p class="text-xs text-gray-600">On the Way</p>
+                                    <p class="font-bold">21</p>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mx-auto mb-2"></div>
+                                    <p class="text-xs text-gray-600">Almost There</p>
+                                    <p class="font-bold">3</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activity -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold">Recent Activity</h2>
+                                <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">View All</button>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-shopping-bag text-blue-600"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium">New order #789456</p>
+                                        <p class="text-gray-600 text-sm">From Pizza Palace • $32.50</p>
+                                        <p class="text-gray-500 text-xs">2 minutes ago</p>
+                                    </div>
+                                    <span class="status-badge status-pending">Pending</span>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium">Order #789455 delivered</p>
+                                        <p class="text-gray-600 text-sm">By John Rider • Burger Hub</p>
+                                        <p class="text-gray-500 text-xs">15 minutes ago</p>
+                                    </div>
+                                    <span class="status-badge status-delivered">Delivered</span>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-store text-purple-600"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium">New vendor registered</p>
+                                        <p class="text-gray-600 text-sm">Sushi Zen • Japanese cuisine</p>
+                                        <p class="text-gray-500 text-xs">45 minutes ago</p>
+                                    </div>
+                                    <span class="status-badge status-pending-approval">Pending</span>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-exclamation-triangle text-yellow-600"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium">Order #789452 cancelled</p>
+                                        <p class="text-gray-600 text-sm">By customer • Refund initiated</p>
+                                        <p class="text-gray-500 text-xs">1 hour ago</p>
+                                    </div>
+                                    <span class="status-badge status-cancelled">Cancelled</span>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                        <i class="fas fa-user-slash text-red-600"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium">Delivery partner suspended</p>
+                                        <p class="text-gray-600 text-sm">David Smith • Rating dropped below 3.0</p>
+                                        <p class="text-gray-500 text-xs">2 hours ago</p>
+                                    </div>
+                                    <span class="status-badge status-inactive">Suspended</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Revenue Chart -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-6 mb-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">Revenue Overview</h2>
+                            <select id="revenue-period" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                            </select>
+                        </div>
+                        <div class="h-80">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orders List Page -->
+                <div id="page-orders-list" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Orders Management</h2>
+                                <p class="text-gray-600">View and manage all platform orders</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i> Export
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-2"></i> Create Order
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Filters -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                    <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                        <option value="">All Status</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="assigned">Assigned</option>
+                                        <option value="picked">Picked Up</option>
+                                        <option value="delivered">Delivered</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                                    <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                        <option value="">Today</option>
+                                        <option value="week">This Week</option>
+                                        <option value="month">This Month</option>
+                                        <option value="custom">Custom Range</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Vendor</label>
+                                    <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                        <option value="">All Vendors</option>
+                                        <option value="1">Pizza Palace</option>
+                                        <option value="2">Burger Hub</option>
+                                        <option value="3">Sushi Zen</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
+                                        Apply Filters
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Orders Table -->
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Vendor</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Delivery Partner</th>
+                                            <th>Order Time</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orders-table-body">
+                                        <!-- Orders will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+                                <div class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">247</span> orders
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="pagination-item hover:bg-gray-100">&laquo;</button>
+                                    <button class="pagination-item active">1</button>
+                                    <button class="pagination-item hover:bg-gray-100">2</button>
+                                    <button class="pagination-item hover:bg-gray-100">3</button>
+                                    <button class="pagination-item hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Detail Page -->
+                <div id="page-order-detail" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex items-center mb-6">
+                            <button onclick="showPage('orders-list')" class="mr-4 text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h2 class="text-2xl font-bold">Order #789456</h2>
+                                <p class="text-gray-600">Order details and tracking</p>
+                            </div>
+                            <div class="ml-auto flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-print mr-2"></i> Print
+                                </button>
+                                <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                                    <i class="fas fa-times mr-2"></i> Cancel Order
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <!-- Order Information -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="text-lg font-bold">Order Information</h3>
+                                        <span class="status-badge status-assigned">Assigned</span>
+                                    </div>
+                                    
+                                    <!-- Order Timeline -->
+                                    <div class="mb-8">
+                                        <div class="flex justify-between items-center mb-4">
+                                            <div class="flex flex-col items-center">
+                                                <div class="step-indicator active">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                </div>
+                                                <span class="text-xs mt-2 font-medium">Order Placed</span>
+                                                <span class="text-xs text-gray-500">14:30</span>
+                                            </div>
+                                            <div class="h-1 w-12 bg-blue-500"></div>
+                                            <div class="flex flex-col items-center">
+                                                <div class="step-indicator active">
+                                                    <i class="fas fa-store"></i>
+                                                </div>
+                                                <span class="text-xs mt-2 font-medium">Preparing</span>
+                                                <span class="text-xs text-gray-500">14:45</span>
+                                            </div>
+                                            <div class="h-1 w-12 bg-blue-500"></div>
+                                            <div class="flex flex-col items-center">
+                                                <div class="step-indicator">
+                                                    <i class="fas fa-motorcycle"></i>
+                                                </div>
+                                                <span class="text-xs mt-2">On the Way</span>
+                                                <span class="text-xs text-gray-500">Est. 15:15</span>
+                                            </div>
+                                            <div class="h-1 w-12 bg-gray-300"></div>
+                                            <div class="flex flex-col items-center">
+                                                <div class="step-indicator">
+                                                    <i class="fas fa-flag-checkered"></i>
+                                                </div>
+                                                <span class="text-xs mt-2">Delivered</span>
+                                                <span class="text-xs text-gray-500">Est. 15:30</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Order Items -->
+                                    <div class="mb-6">
+                                        <h4 class="font-bold mb-4">Order Items</h4>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium">Margherita Pizza</p>
+                                                    <p class="text-gray-600 text-sm">Large • Extra cheese</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-bold">$18.99</p>
+                                                    <p class="text-gray-600 text-sm">Qty: 2</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium">Garlic Bread</p>
+                                                    <p class="text-gray-600 text-sm">With dip sauce</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-bold">$6.99</p>
+                                                    <p class="text-gray-600 text-sm">Qty: 1</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium">Coke</p>
+                                                    <p class="text-gray-600 text-sm">2L bottle</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-bold">$4.99</p>
+                                                    <p class="text-gray-600 text-sm">Qty: 1</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Order Summary -->
+                                    <div>
+                                        <h4 class="font-bold mb-4">Order Summary</h4>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">Subtotal</span>
+                                                <span>$49.96</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">Delivery Fee</span>
+                                                <span>$4.50</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">Service Fee</span>
+                                                <span>$2.00</span>
+                                            </div>
+                                            <div class="flex justify-between font-bold text-lg pt-2 border-t">
+                                                <span>Total</span>
+                                                <span>$56.46</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Delivery Information -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                    <h3 class="text-lg font-bold mb-6">Delivery Information</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-bold mb-3">Pickup Location</h4>
+                                            <div class="flex items-start">
+                                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-store text-blue-600"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium">Pizza Palace</p>
+                                                    <p class="text-gray-600 text-sm">123 Restaurant St, City</p>
+                                                    <p class="text-gray-500 text-xs">Contact: (555) 123-4567</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold mb-3">Delivery Location</h4>
+                                            <div class="flex items-start">
+                                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-home text-green-600"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium">Alex Johnson</p>
+                                                    <p class="text-gray-600 text-sm">456 Customer Ave, City, ST 12345</p>
+                                                    <p class="text-gray-500 text-xs">Contact: (555) 987-6543</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-6">
+                                        <h4 class="font-bold mb-3">Delivery Instructions</h4>
+                                        <p class="text-gray-600">Leave at the door, don't ring the bell. Please call when arriving.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Side Panel -->
+                            <div>
+                                <!-- Customer Information -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                                    <h3 class="text-lg font-bold mb-4">Customer Information</h3>
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                                            <i class="fas fa-user text-gray-700"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold">Alex Johnson</p>
+                                            <p class="text-gray-600 text-sm">Customer since Jan 2023</p>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center text-gray-600">
+                                            <i class="fas fa-phone w-5 mr-2"></i>
+                                            <span>(555) 987-6543</span>
+                                        </div>
+                                        <div class="flex items-center text-gray-600">
+                                            <i class="fas fa-envelope w-5 mr-2"></i>
+                                            <span>alex@example.com</span>
+                                        </div>
+                                        <div class="flex items-center text-gray-600">
+                                            <i class="fas fa-map-marker-alt w-5 mr-2"></i>
+                                            <span>456 Customer Ave, City</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-4 border-t">
+                                        <p class="text-gray-600 text-sm">Total Orders: 24</p>
+                                        <p class="text-gray-600 text-sm">Avg. Rating: 4.8</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Delivery Partner -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <h3 class="text-lg font-bold">Delivery Partner</h3>
+                                        <button class="text-blue-600 text-sm font-medium">Change</button>
+                                    </div>
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                            <i class="fas fa-motorcycle text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold">John Rider</p>
+                                            <div class="flex items-center">
+                                                <i class="fas fa-star text-yellow-500 text-sm mr-1"></i>
+                                                <span class="text-sm">4.8 • 124 deliveries</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center text-gray-600">
+                                            <i class="fas fa-phone w-5 mr-2"></i>
+                                            <span>(555) 123-7890</span>
+                                        </div>
+                                        <div class="flex items-center text-gray-600">
+                                            <i class="fas fa-motorcycle w-5 mr-2"></i>
+                                            <span>Honda Activa • AB-1234</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <button class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700">
+                                            <i class="fas fa-phone mr-2"></i> Call Delivery Partner
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Order Actions -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                    <h3 class="text-lg font-bold mb-4">Order Actions</h3>
+                                    <div class="space-y-3">
+                                        <button class="w-full flex items-center justify-center p-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50">
+                                            <i class="fas fa-edit mr-2"></i> Edit Order
+                                        </button>
+                                        <button class="w-full flex items-center justify-center p-3 border border-green-600 text-green-600 rounded-lg hover:bg-green-50">
+                                            <i class="fas fa-check-circle mr-2"></i> Mark as Delivered
+                                        </button>
+                                        <button class="w-full flex items-center justify-center p-3 border border-red-600 text-red-600 rounded-lg hover:bg-red-50">
+                                            <i class="fas fa-times-circle mr-2"></i> Cancel Order
+                                        </button>
+                                        <button class="w-full flex items-center justify-center p-3 border border-gray-600 text-gray-600 rounded-lg hover:bg-gray-50">
+                                            <i class="fas fa-file-invoice mr-2"></i> View Invoice
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Assign Delivery Partner Page -->
+                <div id="page-assign-delivery" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex items-center mb-6">
+                            <button onclick="showPage('orders-list')" class="mr-4 text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h2 class="text-2xl font-bold">Assign Delivery Partner</h2>
+                                <p class="text-gray-600">Order #789456 • Pizza Palace • $56.46</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <!-- Available Delivery Partners -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="text-lg font-bold">Available Delivery Partners</h3>
+                                        <div class="text-sm text-gray-600">
+                                            <i class="fas fa-motorcycle mr-1"></i> 8 available near pickup location
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Delivery Partners List -->
+                                    <div class="space-y-4" id="delivery-partners-list">
+                                        <!-- Partners will be loaded here -->
+                                    </div>
+                                    
+                                    <!-- Auto-assign option -->
+                                    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                        <div class="flex items-center">
+                                            <div class="flex-grow">
+                                                <p class="font-medium">Auto-Assign Delivery Partner</p>
+                                                <p class="text-gray-600 text-sm">System will automatically select the best available partner</p>
+                                            </div>
+                                            <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                                Auto Assign
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Summary -->
+                            <div>
+                                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                                    <h3 class="text-lg font-bold mb-4">Order Summary</h3>
+                                    <div class="mb-4">
+                                        <p class="text-gray-600 text-sm">Customer</p>
+                                        <p class="font-bold">Alex Johnson</p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="text-gray-600 text-sm">Vendor</p>
+                                        <p class="font-bold">Pizza Palace</p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="text-gray-600 text-sm">Delivery Address</p>
+                                        <p class="font-bold">456 Customer Ave, City</p>
+                                        <p class="text-gray-500 text-xs">2.5 km from restaurant</p>
+                                    </div>
+                                    <div class="mb-4">
+                                        <p class="text-gray-600 text-sm">Estimated Delivery Time</p>
+                                        <p class="font-bold">25-30 minutes</p>
+                                    </div>
+                                    <div class="pt-4 border-t">
+                                        <p class="text-gray-600 text-sm">Order Total</p>
+                                        <p class="font-bold text-xl">$56.46</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Selected Partner -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                    <h3 class="text-lg font-bold mb-4">Selected Partner</h3>
+                                    <div id="selected-partner" class="text-center py-8">
+                                        <i class="fas fa-user-clock text-4xl text-gray-300 mb-3"></i>
+                                        <p class="text-gray-500">No partner selected</p>
+                                    </div>
+                                    <button id="confirm-assignment-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                        Confirm Assignment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customers List Page -->
+                <div id="page-customers-list" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Customers Management</h2>
+                                <p class="text-gray-600">View and manage all platform customers</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i> Export
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-2"></i> Add Customer
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Search and Filters -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+                            <div class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4">
+                                <div class="flex-grow">
+                                    <div class="relative">
+                                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                        <input type="text" placeholder="Search customers by name, email, or phone" 
+                                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+                                <div class="flex space-x-4">
+                                    <select class="border border-gray-300 rounded-lg px-3 py-2">
+                                        <option value="">All Status</option>
+                                        <option value="active">Active</option>
+                                        <option value="inactive">Inactive</option>
+                                    </select>
+                                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                        Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Customers Table -->
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Customer ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Total Orders</th>
+                                            <th>Total Spent</th>
+                                            <th>Status</th>
+                                            <th>Join Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customers-table-body">
+                                        <!-- Customers will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+                                <div class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">2,847</span> customers
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="pagination-item hover:bg-gray-100">&laquo;</button>
+                                    <button class="pagination-item active">1</button>
+                                    <button class="pagination-item hover:bg-gray-100">2</button>
+                                    <button class="pagination-item hover:bg-gray-100">3</button>
+                                    <button class="pagination-item hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vendors List Page -->
+                <div id="page-vendors-list" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Vendors Management</h2>
+                                <p class="text-gray-600">View and manage all restaurant vendors</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i> Export
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-2"></i> Add Vendor
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Total Vendors</p>
+                                        <p class="text-3xl font-bold mt-2">127</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-store text-blue-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Active Today</p>
+                                        <p class="text-3xl font-bold mt-2">89</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Pending Approval</p>
+                                        <p class="text-3xl font-bold mt-2">3</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Suspended</p>
+                                        <p class="text-3xl font-bold mt-2">2</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-ban text-red-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Vendors Table -->
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendor ID</th>
+                                            <th>Restaurant Name</th>
+                                            <th>Cuisine</th>
+                                            <th>Owner</th>
+                                            <th>Rating</th>
+                                            <th>Total Orders</th>
+                                            <th>Status</th>
+                                            <th>Join Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vendors-table-body">
+                                        <!-- Vendors will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+                                <div class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">127</span> vendors
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="pagination-item hover:bg-gray-100">&laquo;</button>
+                                    <button class="pagination-item active">1</button>
+                                    <button class="pagination-item hover:bg-gray-100">2</button>
+                                    <button class="pagination-item hover:bg-gray-100">3</button>
+                                    <button class="pagination-item hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vendor Approval Page -->
+                <div id="page-vendor-approval" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Vendor Approval Requests</h2>
+                                <p class="text-gray-600">Review and approve new vendor registrations</p>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <i class="fas fa-clock mr-1"></i> 3 pending approvals
+                            </div>
+                        </div>
+                        
+                        <!-- Pending Approvals -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <!-- Vendor Card 1 -->
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-utensils text-gray-600 text-2xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-lg">Sushi Zen</h3>
+                                            <p class="text-gray-600">Japanese Cuisine</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="space-y-3 mb-6">
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Owner</p>
+                                            <p class="font-medium">Kenji Tanaka</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Email</p>
+                                            <p class="font-medium">kenji@example.com</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Phone</p>
+                                            <p class="font-medium">(555) 456-7890</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Address</p>
+                                            <p class="font-medium">789 Sushi St, City</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex space-x-3">
+                                        <button class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">
+                                            Approve
+                                        </button>
+                                        <button class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700">
+                                            Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Vendor Card 2 -->
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-coffee text-gray-600 text-2xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-lg">Coffee Corner</h3>
+                                            <p class="text-gray-600">Café & Bakery</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="space-y-3 mb-6">
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Owner</p>
+                                            <p class="font-medium">Sarah Miller</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Email</p>
+                                            <p class="font-medium">sarah@example.com</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Phone</p>
+                                            <p class="font-medium">(555) 234-5678</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Address</p>
+                                            <p class="font-medium">321 Coffee Ave, City</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex space-x-3">
+                                        <button class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">
+                                            Approve
+                                        </button>
+                                        <button class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700">
+                                            Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Vendor Card 3 -->
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-hamburger text-gray-600 text-2xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-lg">Burger Joint</h3>
+                                            <p class="text-gray-600">American Fast Food</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="space-y-3 mb-6">
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Owner</p>
+                                            <p class="font-medium">Mike Wilson</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Email</p>
+                                            <p class="font-medium">mike@example.com</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Phone</p>
+                                            <p class="font-medium">(555) 876-5432</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-sm">Address</p>
+                                            <p class="font-medium">654 Burger Blvd, City</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex space-x-3">
+                                        <button class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">
+                                            Approve
+                                        </button>
+                                        <button class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700">
+                                            Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recently Approved -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h3 class="text-lg font-bold mb-6">Recently Approved Vendors</h3>
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendor Name</th>
+                                            <th>Cuisine</th>
+                                            <th>Owner</th>
+                                            <th>Approved Date</th>
+                                            <th>Approved By</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="font-medium">Taco Fiesta</td>
+                                            <td>Mexican</td>
+                                            <td>Carlos Rodriguez</td>
+                                            <td>Today, 10:30 AM</td>
+                                            <td>Admin User</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-medium">Thai Spice</td>
+                                            <td>Thai</td>
+                                            <td>Priya Sharma</td>
+                                            <td>Yesterday, 3:15 PM</td>
+                                            <td>Admin User</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-medium">Mediterranean Grill</td>
+                                            <td>Mediterranean</td>
+                                            <td>Ali Hassan</td>
+                                            <td>2 days ago</td>
+                                            <td>Admin User</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Delivery Partners Page -->
+                <div id="page-delivery-partners" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Delivery Partners Management</h2>
+                                <p class="text-gray-600">View and manage all delivery partners</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i> Export
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-2"></i> Add Partner
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Total Partners</p>
+                                        <p class="text-3xl font-bold mt-2">89</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Online Now</p>
+                                        <p class="text-3xl font-bold mt-2">42</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-wifi text-green-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Avg. Rating</p>
+                                        <p class="text-3xl font-bold mt-2">4.6</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-star text-yellow-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Active Deliveries</p>
+                                        <p class="text-3xl font-bold mt-2">38</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-shipping-fast text-purple-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Delivery Partners Table -->
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Partner ID</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Vehicle</th>
+                                            <th>Rating</th>
+                                            <th>Total Deliveries</th>
+                                            <th>Status</th>
+                                            <th>Earnings (Today)</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="delivery-partners-table-body">
+                                        <!-- Delivery partners will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+                                <div class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">89</span> partners
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="pagination-item hover:bg-gray-100">&laquo;</button>
+                                    <button class="pagination-item active">1</button>
+                                    <button class="pagination-item hover:bg-gray-100">2</button>
+                                    <button class="pagination-item hover:bg-gray-100">3</button>
+                                    <button class="pagination-item hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payments Page -->
+                <div id="page-payments" class="page-content">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold">Payments Management</h2>
+                                <p class="text-gray-600">View and manage all payment transactions</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i> Export
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-sync-alt mr-2"></i> Sync Payments
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Today's Payments</p>
+                                        <p class="text-3xl font-bold mt-2">$8,247</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <p class="text-green-600 text-sm mt-4">
+                                    <i class="fas fa-arrow-up mr-1"></i> 22% from yesterday
+                                </p>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Successful</p>
+                                        <p class="text-3xl font-bold mt-2">187</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-check-circle text-blue-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <p class="text-green-600 text-sm mt-4">
+                                    <i class="fas fa-arrow-up mr-1"></i> 98.5% success rate
+                                </p>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Pending</p>
+                                        <p class="text-3xl font-bold mt-2">5</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <p class="text-red-600 text-sm mt-4">
+                                    <i class="fas fa-arrow-down mr-1"></i> 2 from yesterday
+                                </p>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-gray-500 text-sm">Failed</p>
+                                        <p class="text-3xl font-bold mt-2">3</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <p class="text-green-600 text-sm mt-4">
+                                    <i class="fas fa-arrow-down mr-1"></i> 1.5% failure rate
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Payments Table -->
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment ID</th>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Status</th>
+                                            <th>Transaction ID</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payments-table-body">
+                                        <!-- Payments will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+                                <div class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">1,247</span> payments
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="pagination-item hover:bg-gray-100">&laquo;</button>
+                                    <button class="pagination-item active">1</button>
+                                    <button class="pagination-item hover:bg-gray-100">2</button>
+                                    <button class="pagination-item hover:bg-gray-100">3</button>
+                                    <button class="pagination-item hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Remaining Pages Placeholder -->
+                <!-- Refunds, Pricing Config, Commissions, Reports, Service Areas, Admin Settings -->
+                <!-- These would follow the same pattern as above pages -->
+                
+                <!-- Placeholder for other pages -->
+                <div id="page-placeholder" class="page-content">
+                    <div class="bg-white rounded-xl border border-gray-200 p-12 text-center">
+                        <i class="fas fa-cogs text-6xl text-gray-300 mb-6"></i>
+                        <h2 class="text-2xl font-bold mb-4">Page Under Development</h2>
+                        <p class="text-gray-600 mb-6">This page is part of the 15-page admin dashboard but is not fully implemented in this demo.</p>
+                        <p class="text-gray-500">Pages included in this dashboard: Dashboard, Orders List, Order Detail, Assign Delivery Partner, Customers List, Vendors List, Vendor Approval, Delivery Partners List, Payments, Refunds, Pricing Configuration, Commissions, Reports, Service Areas, Admin Settings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin App State
+        const adminState = {
+            currentPage: 'dashboard',
+            orders: [],
+            customers: [],
+            vendors: [],
+            deliveryPartners: [],
+            payments: []
+        };
+
+        // Page titles mapping
+        const pageTitles = {
+            'dashboard': { title: 'Admin Dashboard', subtitle: 'Live orders and platform overview' },
+            'orders-list': { title: 'Orders Management', subtitle: 'View and manage all platform orders' },
+            'order-detail': { title: 'Order Details', subtitle: 'Order #789456 - Detailed view and tracking' },
+            'assign-delivery': { title: 'Assign Delivery Partner', subtitle: 'Assign delivery partner to order #789456' },
+            'customers-list': { title: 'Customers Management', subtitle: 'View and manage all platform customers' },
+            'vendors-list': { title: 'Vendors Management', subtitle: 'View and manage all restaurant vendors' },
+            'vendor-approval': { title: 'Vendor Approval', subtitle: 'Review and approve new vendor registrations' },
+            'delivery-partners': { title: 'Delivery Partners', subtitle: 'View and manage all delivery partners' },
+            'payments': { title: 'Payments Management', subtitle: 'View and manage all payment transactions' },
+            'refunds': { title: 'Refunds Management', subtitle: 'Process and track refund requests' },
+            'pricing-config': { title: 'Pricing Configuration', subtitle: 'Configure platform pricing and fees' },
+            'commissions': { title: 'Commissions', subtitle: 'Manage vendor and partner commissions' },
+            'reports': { title: 'Reports & Analytics', subtitle: 'Generate and view platform reports' },
+            'service-areas': { title: 'Service Areas', subtitle: 'Manage delivery service areas and zones' },
+            'admin-settings': { title: 'Admin Settings', subtitle: 'Platform configuration and settings' }
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initAdminData();
+            initCharts();
+            setupEventListeners();
+            showPage('dashboard');
+        });
+
+        function initAdminData() {
+            // Mock orders data
+            adminState.orders = [
+                {
+                    id: '789456',
+                    customer: 'Alex Johnson',
+                    vendor: 'Pizza Palace',
+                    amount: 56.46,
+                    status: 'assigned',
+                    deliveryPartner: 'John Rider',
+                    orderTime: '14:30'
+                },
+                {
+                    id: '789455',
+                    customer: 'Jane Smith',
+                    vendor: 'Burger Hub',
+                    amount: 32.50,
+                    status: 'delivered',
+                    deliveryPartner: 'Mike Davis',
+                    orderTime: '13:45'
+                },
+                {
+                    id: '789454',
+                    customer: 'Robert Wilson',
+                    vendor: 'Sushi Zen',
+                    amount: 68.75,
+                    status: 'picked',
+                    deliveryPartner: 'Sarah Miller',
+                    orderTime: '13:15'
+                },
+                {
+                    id: '789453',
+                    customer: 'Emily Chen',
+                    vendor: 'Taco Fiesta',
+                    amount: 24.99,
+                    status: 'pending',
+                    deliveryPartner: 'Not assigned',
+                    orderTime: '12:50'
+                },
+                {
+                    id: '789452',
+                    customer: 'David Brown',
+                    vendor: 'Coffee Corner',
+                    amount: 18.75,
+                    status: 'cancelled',
+                    deliveryPartner: 'James Wilson',
+                    orderTime: '12:30'
+                },
+                {
+                    id: '789451',
+                    customer: 'Lisa Taylor',
+                    vendor: 'Pizza Palace',
+                    amount: 42.80,
+                    status: 'assigned',
+                    deliveryPartner: 'John Rider',
+                    orderTime: '12:15'
+                },
+                {
+                    id: '789450',
+                    customer: 'Michael Lee',
+                    vendor: 'Burger Hub',
+                    amount: 29.99,
+                    status: 'delivered',
+                    deliveryPartner: 'Robert Chen',
+                    orderTime: '11:45'
+                },
+                {
+                    id: '789449',
+                    customer: 'Sophia Garcia',
+                    vendor: 'Sushi Zen',
+                    amount: 54.25,
+                    status: 'picked',
+                    deliveryPartner: 'Emma Wilson',
+                    orderTime: '11:30'
+                },
+                {
+                    id: '789448',
+                    customer: 'Daniel Martinez',
+                    vendor: 'Taco Fiesta',
+                    amount: 36.50,
+                    status: 'pending',
+                    deliveryPartner: 'Not assigned',
+                    orderTime: '11:15'
+                },
+                {
+                    id: '789447',
+                    customer: 'Olivia Johnson',
+                    vendor: 'Coffee Corner',
+                    amount: 22.80,
+                    status: 'delivered',
+                    deliveryPartner: 'David Smith',
+                    orderTime: '10:45'
+                }
+            ];
+
+            // Mock customers data
+            adminState.customers = [
+                { id: 'CUST-1001', name: 'Alex Johnson', email: 'alex@example.com', phone: '(555) 987-6543', totalOrders: 24, totalSpent: 1247.50, status: 'active', joinDate: 'Jan 15, 2023' },
+                { id: 'CUST-1002', name: 'Jane Smith', email: 'jane@example.com', phone: '(555) 123-4567', totalOrders: 18, totalSpent: 842.75, status: 'active', joinDate: 'Feb 3, 2023' },
+                { id: 'CUST-1003', name: 'Robert Wilson', email: 'robert@example.com', phone: '(555) 234-5678', totalOrders: 32, totalSpent: 1845.20, status: 'active', joinDate: 'Dec 10, 2022' },
+                { id: 'CUST-1004', name: 'Emily Chen', email: 'emily@example.com', phone: '(555) 345-6789', totalOrders: 12, totalSpent: 542.30, status: 'active', joinDate: 'Mar 22, 2023' },
+                { id: 'CUST-1005', name: 'David Brown', email: 'david@example.com', phone: '(555) 456-7890', totalOrders: 8, totalSpent: 324.75, status: 'inactive', joinDate: 'Apr 5, 2023' }
+            ];
+
+            // Mock vendors data
+            adminState.vendors = [
+                { id: 'VEND-2001', name: 'Pizza Palace', cuisine: 'Italian', owner: 'John Restaurant', rating: 4.7, totalOrders: 1247, status: 'active', joinDate: 'Jan 10, 2023' },
+                { id: 'VEND-2002', name: 'Burger Hub', cuisine: 'American', owner: 'Mike Burger', rating: 4.5, totalOrders: 892, status: 'active', joinDate: 'Feb 15, 2023' },
+                { id: 'VEND-2003', name: 'Sushi Zen', cuisine: 'Japanese', owner: 'Kenji Tanaka', rating: 4.8, totalOrders: 654, status: 'active', joinDate: 'Mar 5, 2023' },
+                { id: 'VEND-2004', name: 'Taco Fiesta', cuisine: 'Mexican', owner: 'Carlos Rodriguez', rating: 4.4, totalOrders: 432, status: 'active', joinDate: 'Apr 12, 2023' },
+                { id: 'VEND-2005', name: 'Coffee Corner', cuisine: 'Café', owner: 'Sarah Miller', rating: 4.6, totalOrders: 765, status: 'active', joinDate: 'May 20, 2023' }
+            ];
+
+            // Mock delivery partners data
+            adminState.deliveryPartners = [
+                { id: 'DP-3001', name: 'John Rider', phone: '(555) 123-7890', vehicle: 'Honda Activa', rating: 4.8, totalDeliveries: 124, status: 'online', earnings: 42.50 },
+                { id: 'DP-3002', name: 'Sarah Miller', phone: '(555) 234-8901', vehicle: 'TVS Jupiter', rating: 4.7, totalDeliveries: 98, status: 'online', earnings: 38.75 },
+                { id: 'DP-3003', name: 'Mike Davis', phone: '(555) 345-9012', vehicle: 'Hero Splendor', rating: 4.9, totalDeliveries: 156, status: 'offline', earnings: 0 },
+                { id: 'DP-3004', name: 'Emma Wilson', phone: '(555) 456-0123', vehicle: 'Bajaj Pulsar', rating: 4.6, totalDeliveries: 87, status: 'online', earnings: 35.20 },
+                { id: 'DP-3005', name: 'Robert Chen', phone: '(555) 567-1234', vehicle: 'Yamaha R15', rating: 4.5, totalDeliveries: 112, status: 'online', earnings: 45.80 }
+            ];
+
+            // Mock payments data
+            adminState.payments = [
+                { id: 'PAY-4001', orderId: '789456', customer: 'Alex Johnson', amount: 56.46, method: 'Credit Card', status: 'success', transactionId: 'TXN-789456123', date: 'Today, 14:30' },
+                { id: 'PAY-4002', orderId: '789455', customer: 'Jane Smith', amount: 32.50, method: 'Debit Card', status: 'success', transactionId: 'TXN-789455122', date: 'Today, 13:45' },
+                { id: 'PAY-4003', orderId: '789454', customer: 'Robert Wilson', amount: 68.75, method: 'PayPal', status: 'success', transactionId: 'TXN-789454121', date: 'Today, 13:15' },
+                { id: 'PAY-4004', orderId: '789453', customer: 'Emily Chen', amount: 24.99, method: 'Credit Card', status: 'pending', transactionId: 'TXN-789453120', date: 'Today, 12:50' },
+                { id: 'PAY-4005', orderId: '789452', customer: 'David Brown', amount: 18.75, method: 'Cash', status: 'failed', transactionId: 'TXN-789452119', date: 'Today, 12:30' }
+            ];
+
+            // Render initial tables
+            renderOrdersTable();
+            renderCustomersTable();
+            renderVendorsTable();
+            renderDeliveryPartnersTable();
+            renderPaymentsTable();
+            renderDeliveryPartnersList();
+        }
+
+        function setupEventListeners() {
+            // Sidebar toggle
+            document.getElementById('toggle-sidebar').addEventListener('click', function() {
+                const sidebar = document.querySelector('.sidebar');
+                const mainContent = document.querySelector('.main-content');
+                const icon = this.querySelector('i');
+                
+                sidebar.classList.toggle('sidebar-collapsed');
+                
+                if (sidebar.classList.contains('sidebar-collapsed')) {
+                    icon.classList.remove('fa-chevron-left');
+                    icon.classList.add('fa-chevron-right');
+                } else {
+                    icon.classList.remove('fa-chevron-right');
+                    icon.classList.add('fa-chevron-left');
+                }
+            });
+
+            // Navigation links
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get page name
+                    const page = this.getAttribute('data-page');
+                    
+                    // If page doesn't have a specific implementation, show placeholder
+                    const pagesWithImplementation = ['dashboard', 'orders-list', 'order-detail', 'assign-delivery', 
+                                                    'customers-list', 'vendors-list', 'vendor-approval', 'delivery-partners', 'payments'];
+                    
+                    if (pagesWithImplementation.includes(page)) {
+                        showPage(page);
+                    } else {
+                        showPage('placeholder');
+                    }
+                    
+                    // Update active nav item
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        item.classList.remove('active');
+                        item.classList.remove('bg-gray-100');
+                        item.classList.add('text-gray-600');
+                        item.classList.add('hover:bg-gray-50');
+                    });
+                    
+                    this.classList.add('active');
+                    this.classList.add('bg-gray-100');
+                    this.classList.remove('text-gray-600');
+                    this.classList.remove('hover:bg-gray-50');
+                });
+            });
+
+            // User menu
+            document.getElementById('user-menu-btn').addEventListener('click', function() {
+                alert('User menu would open here with logout option');
+            });
+
+            // Notifications
+            document.getElementById('notifications-btn').addEventListener('click', function() {
+                alert('Notifications panel would open here');
+            });
+        }
+
+        function showPage(pageName) {
+            adminState.currentPage = pageName;
+            
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const pageElement = document.getElementById(`page-${pageName}`);
+            if (pageElement) {
+                pageElement.classList.add('active');
+            }
+            
+            // Update page title
+            const pageInfo = pageTitles[pageName] || { title: 'Admin Dashboard', subtitle: 'Page not found' };
+            document.getElementById('page-title').textContent = pageInfo.title;
+            document.getElementById('page-subtitle').textContent = pageInfo.subtitle;
+        }
+
+        function initCharts() {
+            // Revenue chart
+            const revenueCtx = document.getElementById('revenueChart')?.getContext('2d');
+            if (revenueCtx) {
+                new Chart(revenueCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [
+                            {
+                                label: 'Revenue ($)',
+                                data: [7450, 8120, 7890, 8540, 9247, 11250, 9840],
+                                backgroundColor: '#3b82f6',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Orders',
+                                data: [187, 204, 198, 215, 242, 281, 256],
+                                backgroundColor: '#10b981',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        if (this.datasetIndex === 0) {
+                                            return '$' + value;
+                                        }
+                                        return value;
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderOrdersTable() {
+            const container = document.getElementById('orders-table-body');
+            if (!container) return;
+            
+            container.innerHTML = adminState.orders.map(order => {
+                return `
+                    <tr>
+                        <td class="font-medium">${order.id}</td>
+                        <td>${order.customer}</td>
+                        <td>${order.vendor}</td>
+                        <td>$${order.amount.toFixed(2)}</td>
+                        <td><span class="status-badge ${getOrderStatusClass(order.status)}">${order.status}</span></td>
+                        <td>${order.deliveryPartner}</td>
+                        <td>${order.orderTime}</td>
+                        <td>
+                            <button onclick="showPage('order-detail')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderCustomersTable() {
+            const container = document.getElementById('customers-table-body');
+            if (!container) return;
+            
+            container.innerHTML = adminState.customers.map(customer => {
+                return `
+                    <tr>
+                        <td class="font-medium">${customer.id}</td>
+                        <td>${customer.name}</td>
+                        <td>${customer.email}</td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.totalOrders}</td>
+                        <td>$${customer.totalSpent.toFixed(2)}</td>
+                        <td><span class="status-badge ${customer.status === 'active' ? 'status-active' : 'status-inactive'}">${customer.status}</span></td>
+                        <td>${customer.joinDate}</td>
+                        <td>
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderVendorsTable() {
+            const container = document.getElementById('vendors-table-body');
+            if (!container) return;
+            
+            container.innerHTML = adminState.vendors.map(vendor => {
+                return `
+                    <tr>
+                        <td class="font-medium">${vendor.id}</td>
+                        <td class="font-medium">${vendor.name}</td>
+                        <td>${vendor.cuisine}</td>
+                        <td>${vendor.owner}</td>
+                        <td>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-500 text-sm mr-1"></i>
+                                <span>${vendor.rating}</span>
+                            </div>
+                        </td>
+                        <td>${vendor.totalOrders}</td>
+                        <td><span class="status-badge status-active">${vendor.status}</span></td>
+                        <td>${vendor.joinDate}</td>
+                        <td>
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDeliveryPartnersTable() {
+            const container = document.getElementById('delivery-partners-table-body');
+            if (!container) return;
+            
+            container.innerHTML = adminState.deliveryPartners.map(partner => {
+                return `
+                    <tr>
+                        <td class="font-medium">${partner.id}</td>
+                        <td>${partner.name}</td>
+                        <td>${partner.phone}</td>
+                        <td>${partner.vehicle}</td>
+                        <td>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-500 text-sm mr-1"></i>
+                                <span>${partner.rating}</span>
+                            </div>
+                        </td>
+                        <td>${partner.totalDeliveries}</td>
+                        <td><span class="status-badge ${partner.status === 'online' ? 'status-active' : 'status-inactive'}">${partner.status}</span></td>
+                        <td>$${partner.earnings.toFixed(2)}</td>
+                        <td>
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDeliveryPartnersList() {
+            const container = document.getElementById('delivery-partners-list');
+            if (!container) return;
+            
+            container.innerHTML = adminState.deliveryPartners.map(partner => {
+                return `
+                    <div class="delivery-partner-card flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer" data-partner-id="${partner.id}">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 ${partner.status === 'online' ? 'bg-green-100' : 'bg-gray-100'} rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-motorcycle ${partner.status === 'online' ? 'text-green-600' : 'text-gray-600'}"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">${partner.name}</p>
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-star text-yellow-500 text-xs mr-1"></i>
+                                    <span class="mr-3">${partner.rating}</span>
+                                    <i class="fas fa-shipping-fast text-xs mr-1"></i>
+                                    <span>${partner.totalDeliveries} deliveries</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold">$${partner.earnings.toFixed(2)} today</p>
+                            <p class="text-gray-600 text-sm">${partner.vehicle}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners to partner cards
+            document.querySelectorAll('.delivery-partner-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const partnerId = this.getAttribute('data-partner-id');
+                    const partner = adminState.deliveryPartners.find(p => p.id === partnerId);
+                    
+                    if (partner) {
+                        document.getElementById('selected-partner').innerHTML = `
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-motorcycle text-blue-600 text-2xl"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-bold text-xl">${partner.name}</p>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-yellow-500 text-sm mr-1"></i>
+                                        <span class="text-sm">${partner.rating} • ${partner.totalDeliveries} deliveries</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center text-gray-600">
+                                    <i class="fas fa-phone w-5 mr-2"></i>
+                                    <span>${partner.phone}</span>
+                                </div>
+                                <div class="flex items-center text-gray-600">
+                                    <i class="fas fa-motorcycle w-5 mr-2"></i>
+                                    <span>${partner.vehicle}</span>
+                                </div>
+                                <div class="flex items-center text-gray-600">
+                                    <i class="fas fa-dollar-sign w-5 mr-2"></i>
+                                    <span>$${partner.earnings.toFixed(2)} earned today</span>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Enable confirm button
+                        document.getElementById('confirm-assignment-btn').disabled = false;
+                    }
+                });
+            });
+            
+            // Confirm assignment button
+            document.getElementById('confirm-assignment-btn').addEventListener('click', function() {
+                alert('Delivery partner assigned successfully!');
+                showPage('orders-list');
+            });
+        }
+
+        function renderPaymentsTable() {
+            const container = document.getElementById('payments-table-body');
+            if (!container) return;
+            
+            container.innerHTML = adminState.payments.map(payment => {
+                let statusClass = '';
+                if (payment.status === 'success') statusClass = 'status-delivered';
+                else if (payment.status === 'pending') statusClass = 'status-pending';
+                else if (payment.status === 'failed') statusClass = 'status-cancelled';
+                
+                return `
+                    <tr>
+                        <td class="font-medium">${payment.id}</td>
+                        <td>${payment.orderId}</td>
+                        <td>${payment.customer}</td>
+                        <td>$${payment.amount.toFixed(2)}</td>
+                        <td>${payment.method}</td>
+                        <td><span class="status-badge ${statusClass}">${payment.status}</span></td>
+                        <td class="font-mono text-sm">${payment.transactionId}</td>
+                        <td>${payment.date}</td>
+                        <td>
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getOrderStatusClass(status) {
+            switch(status) {
+                case 'pending': return 'status-pending';
+                case 'assigned': return 'status-assigned';
+                case 'picked': return 'status-picked';
+                case 'delivered': return 'status-delivered';
+                case 'cancelled': return 'status-cancelled';
+                default: return 'status-pending';
+            }
+        }
+
+        // Make showPage available globally for onclick handlers
+        window.showPage = showPage;
+    </script>
+</body>
+</html>

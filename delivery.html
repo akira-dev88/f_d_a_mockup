@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Partner App Mockup</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles for iPhone 12 frame */
+        .mobile-frame {
+            width: 390px;
+            height: 844px;
+            border-radius: 50px;
+            border: 12px solid #333333;
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
+        }
+        
+        /* iPhone 12 Dynamic Island style notch */
+        .mobile-notch {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 390px;
+            height:42px;
+            background: #ffffff;
+            z-index: 21;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 34px;
+            color: rgb(0, 0, 0);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .screen-content {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+            background: white;
+            border-radius: 38px;
+        }
+        
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .screen-content::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .screen-content {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        /* Status indicators */
+        .status-online {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-offline {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-pending {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-picked {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-delivered {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* Custom color palette for delivery app */
+        .bg-primary {
+            background-color: #3b82f6;
+        }
+        
+        .text-primary {
+            color: #3b82f6;
+        }
+        
+        .border-primary {
+            border-color: #3b82f6;
+        }
+        
+        /* Map placeholder */
+        .map-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* OTP input boxes */
+        .otp-input {
+            width: 50px;
+            height: 60px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .otp-input:focus {
+            border-color: #3b82f6;
+            outline: none;
+        }
+        
+        /* Step indicator */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #6b7280;
+        }
+        
+        .step-indicator.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        /* Earnings chart */
+        .earnings-bar {
+            height: 100px;
+            width: 40px;
+            border-radius: 8px 8px 0 0;
+            background-color: #dbeafe;
+            position: relative;
+        }
+        
+        .earnings-bar-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            border-radius: 8px 8px 0 0;
+            background-color: #3b82f6;
+        }
+        
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e5e7eb;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- STICKY NAV BAR - Add this right after the opening <body> tag -->
+<div class="sticky top-0 z-50 w-full bg-gray-800 text-white p-3 shadow-lg">
+    <div class="container mx-auto flex flex-wrap justify-center gap-4">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-home mr-2"></i>Main App
+        </a>
+        <a href="admin.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-cog mr-2"></i>Admin
+        </a>
+        <a href="delivery.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-motorcycle mr-2"></i>Delivery
+        </a>
+        <a href="vendor.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors font-medium">
+            <i class="fas fa-store mr-2"></i>Vendors
+        </a>
+    </div>
+</div>
+
+    <h3 class="font-bold text-gray-800 mb-2">Delivery Partner App Mockup</h3>
+    
+    <div class="mobile-frame">
+        <!-- iPhone 12 Dynamic Island -->
+        <div class="mobile-notch">
+            <span id="mobile-time">9:41</span>
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi ml-1"></i>
+                <i class="fas fa-battery-three-quarters ml-1"></i>
+            </div>
+        </div>
+        
+        <!-- Main Screen Content -->
+        <div class="screen-content pt-10" id="screen-content">
+            <div id="app-content" class="h-full">
+                <!-- Initial screen - Login -->
+                <div class="login-screen h-full flex flex-col items-center justify-center px-6 fade-in">
+                    <div class="text-center mb-12">
+                        <div class="w-24 h-24 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-shipping-fast text-white text-4xl"></i>
+                        </div>
+                        <h1 class="text-4xl font-bold mb-2">Delivery<span class="text-blue-500">Pro</span></h1>
+                        <p class="text-gray-600">Partner App</p>
+                    </div>
+                    
+                    <div class="w-full">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2">Phone Number</label>
+                            <input type="tel" id="login-phone" placeholder="+1234567890" 
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500">
+                        </div>
+                        
+                        <button id="login-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold mb-4 hover:bg-blue-600 transition-colors">
+                            Login / Sign Up
+                        </button>
+                        <p class="text-center text-gray-500 text-sm">By continuing, you agree to our Terms of Service</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation (hidden on auth screens) -->
+        <div id="bottom-nav" class="absolute bottom-0 left-0 right-0 z-30 hidden">
+            <div class="flex justify-around items-center py-3 px-6 bg-white border-t">
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="dashboard">
+                    <i class="fas fa-home text-xl"></i>
+                    <span class="text-xs mt-1">Dashboard</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="orders">
+                    <i class="fas fa-clipboard-list text-xl"></i>
+                    <span class="text-xs mt-1">Orders</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="earnings">
+                    <i class="fas fa-money-bill-wave text-xl"></i>
+                    <span class="text-xs mt-1">Earnings</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center text-gray-500" data-screen="profile">
+                    <i class="fas fa-user text-xl"></i>
+                    <span class="text-xs mt-1">Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Screen Selector -->
+    <div class="mt-8 p-6 bg-white rounded-xl shadow-lg w-full max-w-md">
+        <h2 class="text-xl font-bold mb-4">Delivery Partner Screens</h2>
+        <p class="text-gray-600 mb-4">Select a screen to view:</p>
+        
+        <div class="grid grid-cols-2 gap-3">
+            <!-- Authentication -->
+            <div class="mb-2">
+                <h3 class="font-bold text-gray-700 mb-1">Authentication</h3>
+                <button class="screen-selector w-full bg-blue-50 text-blue-700 py-2 rounded-lg text-sm mb-1 hover:bg-blue-100" data-screen="login">
+                    Login
+                </button>
+                <button class="screen-selector w-full bg-blue-50 text-blue-700 py-2 rounded-lg text-sm hover:bg-blue-100" data-screen="otp">
+                    OTP Verification
+                </button>
+            </div>
+            
+            <!-- Delivery Flow -->
+            <div class="mb-2">
+                <h3 class="font-bold text-gray-700 mb-1">Delivery Flow</h3>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm mb-1 hover:bg-green-100" data-screen="dashboard">
+                    Rider Dashboard
+                </button>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm mb-1 hover:bg-green-100" data-screen="assigned-orders">
+                    Assigned Orders
+                </button>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm mb-1 hover:bg-green-100" data-screen="order-detail">
+                    Order Detail
+                </button>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm hover:bg-green-100" data-screen="pickup-confirmation">
+                    Pickup Confirmation
+                </button>
+            </div>
+            
+            <!-- More Delivery Flow -->
+            <div class="mb-2">
+                <h3 class="font-bold text-gray-700 mb-1">&nbsp;</h3>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm mb-1 hover:bg-green-100" data-screen="on-the-way">
+                    On-the-Way
+                </button>
+                <button class="screen-selector w-full bg-green-50 text-green-700 py-2 rounded-lg text-sm hover:bg-green-100" data-screen="delivery-confirmation">
+                    Delivery Confirmation
+                </button>
+            </div>
+            
+            <!-- Earnings & Profile -->
+            <div class="mb-2">
+                <h3 class="font-bold text-gray-700 mb-1">Earnings & Profile</h3>
+                <button class="screen-selector w-full bg-purple-50 text-purple-700 py-2 rounded-lg text-sm mb-1 hover:bg-purple-100" data-screen="earnings">
+                    Earnings Summary
+                </button>
+                <button class="screen-selector w-full bg-purple-50 text-purple-700 py-2 rounded-lg text-sm mb-1 hover:bg-purple-100" data-screen="completed-orders">
+                    Completed Orders
+                </button>
+                <button class="screen-selector w-full bg-purple-50 text-purple-700 py-2 rounded-lg text-sm mb-1 hover:bg-purple-100" data-screen="profile">
+                    Profile
+                </button>
+                <button class="screen-selector w-full bg-purple-50 text-purple-700 py-2 rounded-lg text-sm hover:bg-purple-100" data-screen="support">
+                    Support
+                </button>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center text-sm text-gray-500">
+            <p>Total: <span class="font-bold">12 Screens</span> as specified in the mockup requirements</p>
+        </div>
+    </div>
+
+    <script>
+        // App State Management
+        const appState = {
+            currentScreen: 'login',
+            riderStatus: 'offline', // 'online' or 'offline'
+            riderData: {
+                name: 'John Rider',
+                phone: '+1234567890',
+                rating: 4.8,
+                totalDeliveries: 124,
+                earningsToday: 42.50,
+                earningsWeek: 285.75
+            },
+            currentOrder: {
+                id: 'ORD-789456',
+                restaurant: 'Pizza Palace',
+                customer: 'Alex Johnson',
+                pickupAddress: '123 Restaurant St, City',
+                deliveryAddress: '456 Customer Ave, City',
+                items: '2x Margherita Pizza, 1x Garlic Bread',
+                total: 32.50,
+                deliveryFee: 4.50,
+                estimatedTime: '15-20 min',
+                distance: '2.5 km',
+                customerPhone: '+1987654321'
+            },
+            orders: [
+                { id: 'ORD-123456', restaurant: 'Burger Hub', status: 'completed', earnings: 5.50, time: '10:30 AM' },
+                { id: 'ORD-123457', restaurant: 'Sushi Zen', status: 'completed', earnings: 6.75, time: '12:15 PM' },
+                { id: 'ORD-123458', restaurant: 'Taco Fiesta', status: 'completed', earnings: 4.25, time: '2:45 PM' },
+                { id: 'ORD-123459', restaurant: 'Pizza Palace', status: 'completed', earnings: 5.00, time: '5:20 PM' },
+                { id: 'ORD-123460', restaurant: 'Coffee Corner', status: 'completed', earnings: 3.50, time: '7:10 PM' }
+            ],
+            weeklyEarnings: [45.75, 52.30, 38.90, 62.15, 41.80, 58.25, 42.50]
+        };
+
+        // Update mobile time
+        function updateMobileTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('mobile-time').textContent = timeString;
+            
+            // Update every minute
+            setTimeout(updateMobileTime, 60000);
+        }
+
+        // Screen Management
+        function showScreen(screenName) {
+            appState.currentScreen = screenName;
+            const contentDiv = document.getElementById('app-content');
+            const bottomNav = document.getElementById('bottom-nav');
+            
+            // Show/hide bottom nav based on screen
+            if (screenName === 'login' || screenName === 'otp') {
+                bottomNav.classList.add('hidden');
+            } else {
+                bottomNav.classList.remove('hidden');
+                updateActiveTab(screenName);
+            }
+            
+            // Clear and render new screen
+            contentDiv.innerHTML = '';
+            contentDiv.appendChild(renderScreen(screenName));
+            
+            // Add fade-in animation
+            contentDiv.classList.add('fade-in');
+            setTimeout(() => contentDiv.classList.remove('fade-in'), 300);
+        }
+
+        // Update active tab in bottom nav
+        function updateActiveTab(activeScreen) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const screen = btn.getAttribute('data-screen');
+                if (screen === activeScreen) {
+                    btn.classList.remove('text-gray-500');
+                    btn.classList.add('text-blue-500');
+                } else {
+                    btn.classList.remove('text-blue-500');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+        }
+
+        // Screen Renderers
+        function renderScreen(screenName) {
+            switch(screenName) {
+                case 'login':
+                    return renderLoginScreen();
+                case 'otp':
+                    return renderOTPScreen();
+                case 'dashboard':
+                    return renderDashboardScreen();
+                case 'assigned-orders':
+                    return renderAssignedOrdersScreen();
+                case 'order-detail':
+                    return renderOrderDetailScreen();
+                case 'pickup-confirmation':
+                    return renderPickupConfirmationScreen();
+                case 'on-the-way':
+                    return renderOnTheWayScreen();
+                case 'delivery-confirmation':
+                    return renderDeliveryConfirmationScreen();
+                case 'earnings':
+                    return renderEarningsScreen();
+                case 'completed-orders':
+                    return renderCompletedOrdersScreen();
+                case 'profile':
+                    return renderProfileScreen();
+                case 'support':
+                    return renderSupportScreen();
+                default:
+                    return renderLoginScreen();
+            }
+        }
+
+        // Login Screen
+        function renderLoginScreen() {
+            const div = document.createElement('div');
+            div.className = 'login-screen h-full flex flex-col items-center justify-center px-6';
+            div.innerHTML = `
+                <div class="text-center mb-12">
+                    <div class="w-24 h-24 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-shipping-fast text-white text-4xl"></i>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-2">Delivery<span class="text-blue-500">Pro</span></h1>
+                    <p class="text-gray-600">Partner App</p>
+                </div>
+                
+                <div class="w-full">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2">Phone Number</label>
+                        <input type="tel" id="login-phone" placeholder="+1234567890" 
+                               class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                               value="${appState.riderData.phone}">
+                    </div>
+                    
+                    <button id="login-action-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold mb-4 hover:bg-blue-600 transition-colors">
+                        Login / Sign Up
+                    </button>
+                    <p class="text-center text-gray-500 text-sm">By continuing, you agree to our Terms of Service</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('login-action-btn').addEventListener('click', () => {
+                    showScreen('otp');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // OTP Verification Screen
+        function renderOTPScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <button id="back-btn" class="text-gray-700 mb-8">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold mb-2">OTP Verification</h1>
+                    <p class="text-gray-600">Enter the 4-digit code sent to ${appState.riderData.phone}</p>
+                </div>
+                
+                <div class="flex justify-center space-x-4 mb-10">
+                    <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 1)">
+                    <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 2)">
+                    <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 3)">
+                    <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 4)">
+                </div>
+                
+                <p class="text-center text-gray-600 mb-6">
+                    Didn't receive code? <button class="text-blue-500 font-medium">Resend</button>
+                </p>
+                
+                <button id="verify-otp-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                    Verify & Continue
+                </button>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('login');
+                });
+                
+                document.getElementById('verify-otp-btn').addEventListener('click', () => {
+                    // For demo, just go to dashboard
+                    appState.riderStatus = 'online';
+                    showScreen('dashboard');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Dashboard Screen
+        function renderDashboardScreen() {
+            const isOnline = appState.riderStatus === 'online';
+            
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <p class="text-gray-600 text-sm">Welcome back</p>
+                            <h2 class="font-bold text-xl">${appState.riderData.name}</h2>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-gray-700 text-xl"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Toggle -->
+                    <div class="bg-gray-50 rounded-xl p-5 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg">Rider Status</h3>
+                                <p class="text-gray-600 text-sm">Go online to receive orders</p>
+                            </div>
+                            <div class="px-3 py-1 rounded-full ${isOnline ? 'status-online' : 'status-offline'}">
+                                ${isOnline ? 'Online' : 'Offline'}
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-2xl">${isOnline ? 'Active' : 'Inactive'}</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="status-toggle" ${isOnline ? 'checked' : ''}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Earnings -->
+                    <div class="bg-blue-50 rounded-xl p-5 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-lg">Today's Earnings</h3>
+                            <i class="fas fa-money-bill-wave text-blue-500 text-xl"></i>
+                        </div>
+                        <div class="flex items-end">
+                            <span class="font-bold text-3xl">$${appState.riderData.earningsToday.toFixed(2)}</span>
+                            <span class="text-gray-600 ml-2 mb-1">from 8 deliveries</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mt-2">+$12.50 from yesterday</p>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <h3 class="font-bold text-lg mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <button id="view-orders-btn" class="bg-white border rounded-xl p-4 text-left hover:bg-gray-50">
+                            <i class="fas fa-clipboard-list text-blue-500 text-xl mb-2"></i>
+                            <h4 class="font-bold">Assigned Orders</h4>
+                            <p class="text-gray-600 text-sm">2 pending deliveries</p>
+                        </button>
+                        <button id="earnings-btn" class="bg-white border rounded-xl p-4 text-left hover:bg-gray-50">
+                            <i class="fas fa-chart-line text-green-500 text-xl mb-2"></i>
+                            <h4 class="font-bold">Earnings</h4>
+                            <p class="text-gray-600 text-sm">View weekly report</p>
+                        </button>
+                    </div>
+                    
+                    <!-- Current Order (if online) -->
+                    ${isOnline ? `
+                        <div class="border rounded-xl p-5 mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-lg">Current Delivery</h3>
+                                <span class="px-3 py-1 rounded-full status-pending">Pending</span>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-utensils text-orange-500"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">${appState.currentOrder.restaurant}</h4>
+                                    <p class="text-gray-600 text-sm">${appState.currentOrder.distance} away</p>
+                                </div>
+                            </div>
+                            
+                            <button id="view-order-detail-btn" class="w-full bg-blue-500 text-white py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                                View Order Details
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                // Status toggle
+                document.getElementById('status-toggle').addEventListener('change', function() {
+                    appState.riderStatus = this.checked ? 'online' : 'offline';
+                    showScreen('dashboard');
+                });
+                
+                // Navigation buttons
+                document.getElementById('view-orders-btn').addEventListener('click', () => {
+                    showScreen('assigned-orders');
+                });
+                
+                document.getElementById('earnings-btn').addEventListener('click', () => {
+                    showScreen('earnings');
+                });
+                
+                if (isOnline) {
+                    document.getElementById('view-order-detail-btn').addEventListener('click', () => {
+                        showScreen('order-detail');
+                    });
+                }
+            }, 10);
+            
+            return div;
+        }
+
+        // Assigned Orders Screen
+        function renderAssignedOrdersScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Assigned Orders</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Order 1 -->
+                        <div class="border rounded-xl p-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold">${appState.currentOrder.restaurant}</h3>
+                                    <p class="text-gray-600 text-sm">Order #${appState.currentOrder.id}</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full status-pending text-sm">Ready for pickup</span>
+                            </div>
+                            
+                            <div class="flex items-center text-gray-600 mb-3">
+                                <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+                                <span>${appState.currentOrder.distance} • ${appState.currentOrder.estimatedTime}</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold">$${appState.currentOrder.deliveryFee.toFixed(2)}</span>
+                                <button class="view-order-btn text-blue-500 font-medium" data-order-id="${appState.currentOrder.id}">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Order 2 (example) -->
+                        <div class="border rounded-xl p-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold">Burger Hub</h3>
+                                    <p class="text-gray-600 text-sm">Order #ORD-654321</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full status-pending text-sm">Preparing</span>
+                            </div>
+                            
+                            <div class="flex items-center text-gray-600 mb-3">
+                                <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+                                <span>1.8 km • 10-15 min</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold">$4.25</span>
+                                <button class="view-order-btn text-blue-500 font-medium" data-order-id="ORD-654321">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Order 3 (example) -->
+                        <div class="border rounded-xl p-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold">Coffee Corner</h3>
+                                    <p class="text-gray-600 text-sm">Order #ORD-987654</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full status-pending text-sm">Ready in 5 min</span>
+                            </div>
+                            
+                            <div class="flex items-center text-gray-600 mb-3">
+                                <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+                                <span>3.2 km • 20-25 min</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold">$5.75</span>
+                                <button class="view-order-btn text-blue-500 font-medium" data-order-id="ORD-987654">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('dashboard');
+                });
+                
+                document.querySelectorAll('.view-order-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        showScreen('order-detail');
+                    });
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Order Detail Screen
+        function renderOrderDetailScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Order Details</h2>
+                    </div>
+                    
+                    <!-- Order Info -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg">${appState.currentOrder.restaurant}</h3>
+                                <p class="text-gray-600">Order #${appState.currentOrder.id}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full status-pending">Ready for pickup</span>
+                        </div>
+                        
+                        <!-- Delivery Steps -->
+                        <div class="flex justify-between items-center mb-8 relative">
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator active">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <span class="text-xs mt-1 font-medium">Pickup</span>
+                            </div>
+                            <div class="h-1 w-12 bg-gray-300 absolute left-16 top-4"></div>
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator">
+                                    <i class="fas fa-motorcycle"></i>
+                                </div>
+                                <span class="text-xs mt-1">On the way</span>
+                            </div>
+                            <div class="h-1 w-12 bg-gray-300 absolute left-40 top-4"></div>
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator">
+                                    <i class="fas fa-flag-checkered"></i>
+                                </div>
+                                <span class="text-xs mt-1">Delivered</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Pickup & Delivery Info -->
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex items-center text-gray-600 mb-1">
+                                    <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+                                    <span class="font-medium">Pickup Location</span>
+                                </div>
+                                <p class="ml-6">${appState.currentOrder.pickupAddress}</p>
+                            </div>
+                            
+                            <div>
+                                <div class="flex items-center text-gray-600 mb-1">
+                                    <i class="fas fa-map-marker-alt text-green-500 mr-2"></i>
+                                    <span class="font-medium">Delivery Location</span>
+                                </div>
+                                <p class="ml-6">${appState.currentOrder.deliveryAddress}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Items -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Order Items</h3>
+                        <p class="mb-2">${appState.currentOrder.items}</p>
+                        <div class="border-t pt-4 mt-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Order Total</span>
+                                <span>$${appState.currentOrder.total.toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between font-bold">
+                                <span>Delivery Fee</span>
+                                <span>$${appState.currentOrder.deliveryFee.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Info -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Customer Details</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-user text-gray-700"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">${appState.currentOrder.customer}</h4>
+                                <p class="text-gray-600 text-sm">${appState.currentOrder.customerPhone}</p>
+                            </div>
+                        </div>
+                        <button class="w-full flex items-center justify-center border border-blue-500 text-blue-500 py-3 rounded-lg font-medium mt-2">
+                            <i class="fas fa-phone mr-2"></i> Call Customer
+                        </button>
+                    </div>
+                    
+                    <!-- Action Button -->
+                    <button id="confirm-pickup-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                        Confirm Pickup
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('assigned-orders');
+                });
+                
+                document.getElementById('confirm-pickup-btn').addEventListener('click', () => {
+                    showScreen('pickup-confirmation');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Pickup Confirmation Screen
+        function renderPickupConfirmationScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 flex flex-col items-center justify-center px-6';
+            div.innerHTML = `
+                <div class="text-center">
+                    <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-check-circle text-blue-500 text-4xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold mb-4">Pickup Confirmed!</h1>
+                    <p class="text-gray-600 mb-6">You have successfully picked up the order from ${appState.currentOrder.restaurant}.</p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-6 mb-8 w-full">
+                        <div class="flex justify-between mb-4">
+                            <span class="text-gray-600">Order #</span>
+                            <span class="font-bold">${appState.currentOrder.id}</span>
+                        </div>
+                        <div class="flex justify-between mb-4">
+                            <span class="text-gray-600">Delivery Fee</span>
+                            <span class="font-bold">$${appState.currentOrder.deliveryFee.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Delivery Address</span>
+                            <span class="font-bold text-right">${appState.currentOrder.deliveryAddress.split(',')[0]}</span>
+                        </div>
+                    </div>
+                    
+                    <button id="start-delivery-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold mb-4 hover:bg-blue-600 transition-colors">
+                        Start Delivery
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('start-delivery-btn').addEventListener('click', () => {
+                    showScreen('on-the-way');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // On-the-Way Screen
+        function renderOnTheWayScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">On the Way</h2>
+                    </div>
+                    
+                    <!-- Map Placeholder -->
+                    <div class="map-placeholder rounded-xl h-48 flex items-center justify-center mb-6">
+                        <div class="text-center text-white">
+                            <i class="fas fa-map-marked-alt text-4xl mb-2"></i>
+                            <p>Live Navigation Active</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery Progress -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-lg">Delivery Progress</h3>
+                            <span class="px-3 py-1 rounded-full status-picked">On the way</span>
+                        </div>
+                        
+                        <!-- Steps -->
+                        <div class="flex justify-between items-center mb-8 relative">
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator active">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <span class="text-xs mt-1">Pickup</span>
+                            </div>
+                            <div class="h-1 w-12 bg-blue-500 absolute left-16 top-4"></div>
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator active">
+                                    <i class="fas fa-motorcycle"></i>
+                                </div>
+                                <span class="text-xs mt-1 font-medium">On the way</span>
+                            </div>
+                            <div class="h-1 w-12 bg-gray-300 absolute left-40 top-4"></div>
+                            <div class="flex flex-col items-center">
+                                <div class="step-indicator">
+                                    <i class="fas fa-flag-checkered"></i>
+                                </div>
+                                <span class="text-xs mt-1">Delivered</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Delivery Info -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Estimated arrival</span>
+                                <span class="font-bold">${appState.currentOrder.estimatedTime}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Distance remaining</span>
+                                <span class="font-bold">${appState.currentOrder.distance}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Customer</span>
+                                <span class="font-bold">${appState.currentOrder.customer}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="space-y-3">
+                        <button id="call-customer-btn" class="w-full flex items-center justify-center border border-blue-500 text-blue-500 py-3 rounded-lg font-medium">
+                            <i class="fas fa-phone mr-2"></i> Call Customer
+                        </button>
+                        <button id="arrived-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                            I've Arrived
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('order-detail');
+                });
+                
+                document.getElementById('arrived-btn').addEventListener('click', () => {
+                    showScreen('delivery-confirmation');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Delivery Confirmation Screen
+        function renderDeliveryConfirmationScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20 px-6 pt-12';
+            div.innerHTML = `
+                <div class="mb-10">
+                    <h1 class="text-3xl font-bold mb-2">Delivery Confirmation</h1>
+                    <p class="text-gray-600">Please confirm delivery to complete the order</p>
+                </div>
+                
+                <div class="border rounded-xl p-5 mb-8">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-flag-checkered text-blue-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Order #${appState.currentOrder.id}</h3>
+                            <p class="text-gray-600">${appState.currentOrder.restaurant}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <p class="font-medium mb-2">Delivery Address:</p>
+                        <p class="text-gray-600">${appState.currentOrder.deliveryAddress}</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <p class="font-medium mb-2">Customer:</p>
+                        <p class="text-gray-600">${appState.currentOrder.customer}</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-3">Enter OTP received from customer</label>
+                        <div class="flex justify-center space-x-4 mb-6">
+                            <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 1)">
+                            <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 2)">
+                            <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 3)">
+                            <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 4)">
+                        </div>
+                        
+                        <p class="text-gray-600 text-sm text-center mb-4">
+                            The customer should provide a 4-digit OTP for verification
+                        </p>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg mb-6">
+                        <i class="fas fa-exclamation-circle text-yellow-500 text-xl"></i>
+                        <p class="text-sm text-yellow-700 ml-3">If customer is not available, contact support</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <button id="contact-support-btn" class="w-full flex items-center justify-center border border-gray-300 text-gray-700 py-3 rounded-lg font-medium">
+                        <i class="fas fa-headset mr-2"></i> Contact Support
+                    </button>
+                    <button id="confirm-delivery-btn" class="w-full bg-blue-500 text-white py-4 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                        Confirm Delivery
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('confirm-delivery-btn').addEventListener('click', () => {
+                    // Add order to completed orders
+                    const completedOrder = {
+                        id: appState.currentOrder.id,
+                        restaurant: appState.currentOrder.restaurant,
+                        status: 'completed',
+                        earnings: appState.currentOrder.deliveryFee,
+                        time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                    };
+                    appState.orders.unshift(completedOrder);
+                    
+                    // Update earnings
+                    appState.riderData.earningsToday += appState.currentOrder.deliveryFee;
+                    
+                    // Show completion screen
+                    const completionDiv = document.createElement('div');
+                    completionDiv.className = 'h-full pb-20 flex flex-col items-center justify-center px-6';
+                    completionDiv.innerHTML = `
+                        <div class="text-center">
+                            <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-check-circle text-green-500 text-4xl"></i>
+                            </div>
+                            <h1 class="text-3xl font-bold mb-4">Delivery Completed!</h1>
+                            <p class="text-gray-600 mb-2">Order #${appState.currentOrder.id} has been delivered successfully.</p>
+                            <p class="text-gray-600 mb-8">You earned $${appState.currentOrder.deliveryFee.toFixed(2)} for this delivery.</p>
+                            
+                            <div class="bg-gray-50 rounded-lg p-6 mb-8 w-full">
+                                <div class="flex justify-between mb-4">
+                                    <span class="text-gray-600">Today's Earnings</span>
+                                    <span class="font-bold">$${appState.riderData.earningsToday.toFixed(2)}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Total Deliveries</span>
+                                    <span class="font-bold">${appState.riderData.totalDeliveries + 1}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-4 w-full">
+                                <button id="new-delivery-btn" class="flex-1 bg-blue-500 text-white py-3 rounded-lg font-medium">
+                                    New Delivery
+                                </button>
+                                <button id="back-to-dashboard-btn" class="flex-1 border border-blue-500 text-blue-500 py-3 rounded-lg font-medium">
+                                    Dashboard
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Replace current screen
+                    document.getElementById('app-content').innerHTML = '';
+                    document.getElementById('app-content').appendChild(completionDiv);
+                    
+                    setTimeout(() => {
+                        document.getElementById('new-delivery-btn').addEventListener('click', () => {
+                            showScreen('assigned-orders');
+                        });
+                        
+                        document.getElementById('back-to-dashboard-btn').addEventListener('click', () => {
+                            showScreen('dashboard');
+                        });
+                    }, 10);
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Earnings Screen
+        function renderEarningsScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Earnings Summary</h2>
+                    </div>
+                    
+                    <!-- Weekly Earnings Overview -->
+                    <div class="bg-blue-50 rounded-xl p-5 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg">This Week</h3>
+                                <p class="text-gray-600 text-sm">Mon - Sun</p>
+                            </div>
+                            <i class="fas fa-calendar-alt text-blue-500 text-xl"></i>
+                        </div>
+                        <div class="flex items-end mb-4">
+                            <span class="font-bold text-3xl">$${appState.riderData.earningsWeek.toFixed(2)}</span>
+                            <span class="text-green-600 ml-2 mb-1">+12% from last week</span>
+                        </div>
+                        <p class="text-gray-600">From 36 deliveries</p>
+                    </div>
+                    
+                    <!-- Daily Earnings Chart -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Daily Earnings</h3>
+                        <div class="flex justify-between items-end h-32 mb-4">
+                            ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => `
+                                <div class="flex flex-col items-center">
+                                    <div class="earnings-bar">
+                                        <div class="earnings-bar-fill" style="height: ${(appState.weeklyEarnings[index] / 70) * 100}%"></div>
+                                    </div>
+                                    <span class="text-xs mt-2">${day}</span>
+                                    <span class="text-xs font-bold mt-1">$${appState.weeklyEarnings[index].toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Earnings Breakdown -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Earnings Breakdown</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="font-medium">Delivery Fees</p>
+                                    <p class="text-gray-600 text-sm">From completed orders</p>
+                                </div>
+                                <span class="font-bold">$${(appState.riderData.earningsWeek * 0.85).toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="font-medium">Tips</p>
+                                    <p class="text-gray-600 text-sm">Customer tips</p>
+                                </div>
+                                <span class="font-bold">$${(appState.riderData.earningsWeek * 0.10).toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="font-medium">Bonuses</p>
+                                    <p class="text-gray-600 text-sm">Incentives & promotions</p>
+                                </div>
+                                <span class="font-bold">$${(appState.riderData.earningsWeek * 0.05).toFixed(2)}</span>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="flex justify-between font-bold text-lg">
+                                    <span>Total</span>
+                                    <span>$${appState.riderData.earningsWeek.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Withdrawal Button -->
+                    <button id="withdraw-btn" class="w-full bg-green-500 text-white py-4 rounded-lg font-semibold hover:bg-green-600 transition-colors">
+                        <i class="fas fa-wallet mr-2"></i> Withdraw Earnings
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('dashboard');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Completed Orders Screen
+        function renderCompletedOrdersScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Completed Orders</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${appState.orders.map(order => `
+                            <div class="border rounded-xl p-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div>
+                                        <h3 class="font-bold">${order.restaurant}</h3>
+                                        <p class="text-gray-600 text-sm">${order.id}</p>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full status-delivered text-sm">${order.status}</span>
+                                </div>
+                                
+                                <div class="flex items-center text-gray-600 mb-3">
+                                    <i class="far fa-clock mr-2"></i>
+                                    <span>${order.time}</span>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold">+$${order.earnings.toFixed(2)}</span>
+                                    <button class="text-blue-500 text-sm font-medium">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Profile Screen
+        function renderProfileScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <h2 class="text-xl font-bold">My Profile</h2>
+                    </div>
+                    
+                    <!-- Profile Info -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <div class="flex items-center mb-6">
+                            <div class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user text-gray-700 text-3xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl">${appState.riderData.name}</h3>
+                                <p class="text-gray-600">Delivery Partner</p>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                    <span class="font-medium">${appState.riderData.rating}</span>
+                                    <span class="text-gray-600 text-sm ml-1">(${appState.riderData.totalDeliveries} deliveries)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <p class="text-gray-600 text-sm">Today's Earnings</p>
+                                <p class="font-bold text-lg">$${appState.riderData.earningsToday.toFixed(2)}</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <p class="text-gray-600 text-sm">Weekly Earnings</p>
+                                <p class="font-bold text-lg">$${appState.riderData.earningsWeek.toFixed(2)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Menu Options -->
+                    <div class="space-y-3">
+                        <button class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-clipboard-check text-blue-500 mr-3"></i>
+                                <span>Completed Orders</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-money-check-alt text-green-500 mr-3"></i>
+                                <span>Earnings & Withdrawals</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-id-card text-purple-500 mr-3"></i>
+                                <span>Account Details</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-shield-alt text-yellow-500 mr-3"></i>
+                                <span>Safety & Guidelines</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button id="support-btn" class="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center">
+                                <i class="fas fa-headset text-red-500 mr-3"></i>
+                                <span>Help & Support</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Logout Button -->
+                    <button id="logout-btn" class="w-full flex items-center justify-center p-4 border border-red-200 text-red-600 rounded-lg mt-8 hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('support-btn').addEventListener('click', () => {
+                    showScreen('support');
+                });
+                
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to logout?')) {
+                        appState.riderStatus = 'offline';
+                        showScreen('login');
+                    }
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // Support Screen
+        function renderSupportScreen() {
+            const div = document.createElement('div');
+            div.className = 'h-full pb-20';
+            div.innerHTML = `
+                <div class="pt-6 px-6">
+                    <div class="flex items-center mb-6">
+                        <button id="back-btn" class="mr-4">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 class="text-xl font-bold">Help & Support</h2>
+                    </div>
+                    
+                    <!-- Contact Support -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Contact Support</h3>
+                        <div class="space-y-3">
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-phone text-blue-500 mr-3"></i>
+                                <span>Call Support: 1-800-DELIVER</span>
+                            </button>
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-envelope text-blue-500 mr-3"></i>
+                                <span>Email: support@deliverypro.com</span>
+                            </button>
+                            <button class="w-full flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                                <i class="fas fa-comment-alt text-blue-500 mr-3"></i>
+                                <span>Live Chat (24/7)</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ -->
+                    <div class="border rounded-xl p-5 mb-6">
+                        <h3 class="font-bold text-lg mb-4">Frequently Asked Questions</h3>
+                        <div class="space-y-3">
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">How do I update my bank details?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    Go to Profile > Account Details > Bank Information to update your withdrawal account.
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">What if the customer is not available?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    Wait for 5 minutes and try calling. If still unavailable, contact support for further instructions.
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <button class="w-full flex justify-between items-center text-left">
+                                    <span class="font-medium">When are weekly payments processed?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="faq-answer hidden mt-2 text-gray-600">
+                                    Payments are processed every Monday for the previous week's earnings.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Emergency -->
+                    <div class="border rounded-xl p-5">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-xl mr-3"></i>
+                            <h3 class="font-bold text-lg">Emergency Assistance</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">For safety emergencies, contact our 24/7 emergency line:</p>
+                        <button class="w-full bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition-colors">
+                            <i class="fas fa-phone mr-2"></i> Emergency: 1-800-HELP-NOW
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    showScreen('profile');
+                });
+                
+                // FAQ toggle functionality
+                document.querySelectorAll('.faq-item button').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const answer = this.parentElement.querySelector('.faq-answer');
+                        const icon = this.querySelector('i');
+                        
+                        if (answer.classList.contains('hidden')) {
+                            answer.classList.remove('hidden');
+                            icon.classList.remove('fa-chevron-down');
+                            icon.classList.add('fa-chevron-up');
+                        } else {
+                            answer.classList.add('hidden');
+                            icon.classList.remove('fa-chevron-up');
+                            icon.classList.add('fa-chevron-down');
+                        }
+                    });
+                });
+            }, 10);
+            
+            return div;
+        }
+
+        // OTP Input Helper Function
+        window.moveToNext = function(input, nextIndex) {
+            const value = input.value;
+            
+            // Auto move to next input
+            if (value.length === 1 && nextIndex <= 4) {
+                const nextInput = input.parentElement.querySelector(`.otp-input:nth-child(${nextIndex + 1})`);
+                if (nextInput) nextInput.focus();
+            }
+            
+            // Auto verify if all inputs are filled (for demo purposes)
+            if (nextIndex === 4 && value.length === 1) {
+                const allInputs = input.parentElement.querySelectorAll('.otp-input');
+                let allFilled = true;
+                allInputs.forEach(inp => {
+                    if (!inp.value) allFilled = false;
+                });
+                
+                if (allFilled) {
+                    // In a real app, you would verify the OTP here
+                    setTimeout(() => {
+                        if (appState.currentScreen === 'otp') {
+                            appState.riderStatus = 'online';
+                            showScreen('dashboard');
+                        }
+                    }, 500);
+                }
+            }
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update time
+            updateMobileTime();
+            
+            // Setup navigation button event listeners
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const screen = this.getAttribute('data-screen');
+                    showScreen(screen);
+                });
+            });
+            
+            // Setup screen selector buttons
+            document.querySelectorAll('.screen-selector').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const screen = this.getAttribute('data-screen');
+                    showScreen(screen);
+                });
+            });
+            
+            // Initial screen
+            showScreen('login');
+        });
+    </script>
+</body>
+</html>
